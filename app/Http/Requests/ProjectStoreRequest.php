@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Project;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,8 +13,7 @@ class ProjectStoreRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // CHANGE LATER
-        return true;
+        return $this->user()?->can('create', Project::class) ?? false;
     }
 
     /**
@@ -26,8 +26,9 @@ class ProjectStoreRequest extends FormRequest
         return [
             'name' => 'required|string',
             'client_name' => 'required|string',
+            'budget' => 'required|integer',
             'deadline' => 'required|date',
-            'status' => 'in:planning,implementing,finished'
+            'status' => 'in:planning,implementing,finished',
         ];
     }
 }

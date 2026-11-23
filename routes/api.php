@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\ProjectWorkerController;
-use App\Http\Controllers\WorkerController;
+use App\Http\Controllers\ProjectUserController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -10,7 +10,9 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::apiResource('projects', ProjectController::class);
-Route::apiResource('workers', WorkerController::class);
-Route::apiResource('projects.workers', ProjectWorkerController::class)
-    ->only(['index', 'store', 'destroy']);
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::apiResource('projects', ProjectController::class);
+    Route::apiResource('users', UserController::class);
+    Route::apiResource('projects.workers', ProjectUserController::class)
+        ->only(['index', 'store', 'destroy']);
+});

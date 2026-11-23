@@ -1,6 +1,6 @@
-# Ruang Lampu Website API
+# BagiTugas Website API
 
-Laravel API for managing projects, workers, and the workers assigned to each
+Laravel API for managing projects, users, and the users assigned to each
 project. The application also includes authentication endpoints provided by
 Laravel Breeze and Sanctum.
 
@@ -57,7 +57,7 @@ not automatically resolve the project database file.
 | `app/Http/Controllers` | API and authentication controllers |
 | `app/Http/Requests` | Request validation classes |
 | `app/Models` | Eloquent models and relationships |
-| `app/Services` | Project, worker, and assignment operations |
+| `app/Services` | Project, user, and assignment operations |
 | `database/migrations` | Database schema |
 | `database/factories` | Test data factories |
 | `routes/api.php` | API routes |
@@ -107,44 +107,55 @@ Validation rules:
 - `status`: optional on create and update; one of `planning`, `implementing`,
   or `finished`
 
-### Workers
+### Users
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/api/workers` | List workers |
-| `POST` | `/api/workers` | Create a worker |
-| `GET` | `/api/workers/{worker}` | Get one worker |
-| `PUT/PATCH` | `/api/workers/{worker}` | Update a worker |
-| `DELETE` | `/api/workers/{worker}` | Delete a worker |
+| `GET` | `/api/users` | List users |
+| `POST` | `/api/users` | Create a user |
+| `GET` | `/api/users/{user}` | Get one user |
+| `PUT/PATCH` | `/api/users/{user}` | Update a user |
+| `DELETE` | `/api/users/{user}` | Delete a user |
 
-Create or update worker request:
+Create or update user request:
 
 ```json
 {
-  "name": "Alex Worker"
+  "name": "Alex User",
+  "role": "manager",
+  "email": "alex@example.com",
+  "password": "password123"
 }
 ```
 
-The `name` field is required when creating a worker and must be a string when
-updating one.
+The `name`, `email`, and `role` fields are required when creating a user.
+The password is also required when creating a user and optional when updating
+one.
+
+Available roles are `manager`, `project_lead`, `frontend`, `backend`, and
+`ui_ux`. Managers have global access. Project leads have full access only to
+projects where they are assigned with `is_project_lead: true`. Frontend,
+backend, and ui/ux users have read-only access to projects they are assigned
+to.
 
 ### Project-worker assignments
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/api/projects/{project}/workers` | List workers assigned to a project |
-| `POST` | `/api/projects/{project}/workers` | Assign a worker to a project |
-| `DELETE` | `/api/projects/{project}/workers/{worker}` | Remove a worker assignment |
+| `GET` | `/api/projects/{project}/workers` | List users assigned to a project |
+| `POST` | `/api/projects/{project}/workers` | Assign a user to a project |
+| `DELETE` | `/api/projects/{project}/workers/{worker}` | Remove a user assignment |
 
-Assign a worker request:
+Assign a user request:
 
 ```json
 {
-  "worker_id": 1
+  "user_id": 1,
+  "is_project_lead": true
 }
 ```
 
-Both the project route parameter and `worker_id` must reference existing
+Both the project route parameter and `user_id` must reference existing
 records.
 
 ## Authentication

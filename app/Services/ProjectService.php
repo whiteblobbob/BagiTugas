@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Project;
+use App\Models\User;
+use Flowframe\Trend\Trend;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProjectService
@@ -15,15 +17,21 @@ class ProjectService
         return $project;
     }
 
-    public function getProjects(int $perPage): LengthAwarePaginator
+    public function getProjects(int $perPage, User $user): LengthAwarePaginator
     {
-        $project = Project::latest()->paginate($perPage);
-        return $project;
+        $query = Project::query()->latest();
+
+        if (! $user->isManager()) {
+            $query->whereHas('workers', fn ($workers) => $workers->whereKey($user->getKey()));
+        }
+
+        return $query->paginate($perPage);
     }
 
-    public function getProject(int $id): Project | null
+    public function getProject(int $id): ?Project
     {
         $project = Project::find($id);
+
         return $project;
     }
 

@@ -20,8 +20,9 @@ class ProjectFactory extends Factory
         return [
             'name' => fake()->sentence(3),
             'client_name' => fake()->name(),
+            'budget' => fake()->numberBetween(1000, 100000),
             'status' => fake()->randomElement(['planning', 'implementing', 'finished']),
-            'deadline' => fake()->dateTimeBetween('now', '+12 months')
+            'deadline' => fake()->dateTimeBetween('now', '+12 months'),
         ];
     }
 }

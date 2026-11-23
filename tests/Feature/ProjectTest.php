@@ -1,22 +1,29 @@
 <?php
 
 use App\Models\Project;
+use App\Models\User;
 
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
+beforeEach(function () {
+    $this->actingAs(User::factory()->create(['role' => 'manager']));
+});
+
 test('create project', function () {
     $response = test()->postJson('/api/projects', [
-        'name' => "test",
-        'client_name' => "test",
-        'deadline' => now()
+        'name' => 'test',
+        'client_name' => 'test',
+        'budget' => 10000,
+        'deadline' => now(),
     ]);
 
     $response->assertStatus(201);
     assertDatabaseHas('projects', [
-        'name' => "test",
-        'client_name' => "test",
-        'status' => "planning"
+        'name' => 'test',
+        'client_name' => 'test',
+        'budget' => 10000,
+        'status' => 'planning',
     ]);
 });
 
@@ -36,12 +43,12 @@ test('read project by id', function () {
 
 test('update project', function () {
     Project::factory()->create();
-    $response = test()->patchJson('/api/projects/1', ['client_name' => "test2"]);
+    $response = test()->patchJson('/api/projects/1', ['client_name' => 'test2']);
 
     $response->assertStatus(200);
     assertDatabaseHas('projects', [
         'id' => 1,
-        'client_name' => "test2"
+        'client_name' => 'test2',
     ]);
 });
 

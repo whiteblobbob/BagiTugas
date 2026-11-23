@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Project;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,7 +13,9 @@ class ProjectUpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $project = Project::find($this->route('project'));
+
+        return $project !== null && ($this->user()?->can('update', $project) ?? false);
     }
 
     /**
@@ -25,8 +28,9 @@ class ProjectUpdateRequest extends FormRequest
         return [
             'name' => 'string',
             'client_name' => 'string',
+            'budget' => 'integer',
             'deadline' => 'date',
-            'status' => 'in:planning,implementing,finished'
+            'status' => 'in:planning,implementing,finished',
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Project extends Model
 {
@@ -12,19 +13,22 @@ class Project extends Model
     protected $fillable = [
         'name',
         'client_name',
+        'budget',
         'status',
-        'deadline'
+        'deadline',
     ];
 
     protected function casts()
     {
         return [
-            'deadline' => "datetime"
+            'deadline' => 'datetime',
+            'budget' => 'integer',
         ];
     }
 
-    public function workers()
+    public function workers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'project_worker');
+        return $this->belongsToMany(User::class, 'project_user')
+            ->withPivot(['jobdesk', 'is_project_lead']);
     }
 }

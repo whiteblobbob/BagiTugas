@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('projects', function (Blueprint $table) {
             $table->string('name');
             $table->string('client_name');
+            $table->integer('budget');
             $table->string('status')->default('planning');
             $table->timestamp('deadline');
             $table->id();
