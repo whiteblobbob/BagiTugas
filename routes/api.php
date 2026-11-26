@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\LinkProjectController;
+use App\Http\Controllers\MilestoneCommentController;
+use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectUserController;
 use App\Http\Controllers\UserController;
@@ -17,5 +19,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('projects.workers', ProjectUserController::class)
         ->only(['index', 'store', 'destroy']);
     Route::apiResource('projects.links', LinkProjectController::class)
+        ->only(['index', 'store', 'destroy']);
+    Route::apiResource('projects.milestones', MilestoneController::class);
+    Route::apiResource('projects.milestones.comments', MilestoneCommentController::class)
         ->only(['index', 'store', 'destroy']);
 });

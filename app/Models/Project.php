@@ -47,4 +47,9 @@ class Project extends Model
     {
         return $this->hasMany(LinkProject::class);
     }
+
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(Milestone::class);
+    }
 }
