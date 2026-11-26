@@ -36,7 +36,7 @@ class UserController extends Controller
      */
     public function show(string $id, UserService $userService)
     {
-        $user = $userService->getUser((int) $id);
+        $user = $userService->getUser($id);
         Gate::authorize('view', $user);
 
         return response()->json(['success' => true, 'data' => $user]);
@@ -47,9 +47,9 @@ class UserController extends Controller
      */
     public function update(UserUpdateRequest $request, string $id, UserService $userService)
     {
-        $user = $userService->getUser((int) $id);
+        $user = $userService->getUser($id);
         Gate::authorize('update', $user);
-        $userService->updateUser((int) $id, $request->validated());
+        $userService->updateUser($id, $request->validated());
 
         return response()->json(['success' => true]);
     }
@@ -59,9 +59,9 @@ class UserController extends Controller
      */
     public function destroy(string $id, UserService $userService)
     {
-        $user = $userService->getUser((int) $id);
+        $user = $userService->getUser($id);
         Gate::authorize('delete', $user);
-        $userService->deleteUser((int) $id);
+        $userService->deleteUser($id);
 
         return response()->json(['success' => true], 204);
     }

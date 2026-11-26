@@ -20,17 +20,17 @@ class UserService
         return User::latest()->paginate($perPage);
     }
 
-    public function getUser(int $id): User
+    public function getUser(string $id): User
     {
         return User::findOrFail($id);
     }
 
-    public function updateUser(int $id, array $attributes): void
+    public function updateUser(string $id, array $attributes): void
     {
         User::findOrFail($id)->update($attributes);
     }
 
-    public function deleteUser(int $id): void
+    public function deleteUser(string $id): void
     {
         User::findOrFail($id)->delete();
     }

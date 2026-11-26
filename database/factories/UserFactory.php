@@ -26,7 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'role' => 'user',
+            'system_role' => 'USER',
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -45,12 +45,42 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the model is a tech support account.
+     */
+    public function techSupport(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'system_role' => 'TECH_SUPPORT',
+        ]);
+    }
+
+    /**
+     * Indicate that the model is a manager account.
+     */
+    public function manager(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'system_role' => 'MANAGER',
+        ]);
+    }
+
+    /**
+     * Indicate that the model is a project lead account.
+     */
+    public function projectLead(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'system_role' => 'PROJECT_LEAD',
+        ]);
+    }
+
+    /**
      * Indicate that the model has no role assigned.
      */
     public function withoutRole(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => null,
+            'system_role' => null,
         ]);
     }
 }

@@ -30,7 +30,7 @@ class ProjectUserStoreRequest extends FormRequest
     {
         return [
             'project_id' => ['required', 'integer', Rule::exists('projects', 'id')],
-            'user_id' => ['required', 'integer', Rule::exists('users', 'id')],
+            'user_id' => ['required', 'string', Rule::exists('users', 'id')],
             'is_project_lead' => ['sometimes', 'boolean'],
             'jobdesk' => ['nullable', 'string'],
         ];

@@ -52,7 +52,7 @@ class ProjectUserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $project, int $worker, ProjectUserService $service)
+    public function destroy(int $project, string $worker, ProjectUserService $service)
     {
         Gate::authorize('update', Project::findOrFail($project));
         $service->removeUser($project, $worker);

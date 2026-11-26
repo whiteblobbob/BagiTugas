@@ -7,7 +7,7 @@ use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create(['role' => 'manager']));
+    $this->actingAs(User::factory()->manager()->create());
 });
 
 test('create project', function () {

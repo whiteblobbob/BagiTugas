@@ -12,7 +12,7 @@ class UserInfolist
         return $schema
             ->components([
                 TextEntry::make('name'),
-                TextEntry::make('role'),
+                TextEntry::make('system_role'),
                 TextEntry::make('projects.name')
                     ->label('Projects'),
                 TextEntry::make('created_at')

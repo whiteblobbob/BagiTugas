@@ -17,7 +17,7 @@ class UsersTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('role')
+                TextColumn::make('system_role')
                     ->searchable(),
                 TextColumn::make('projects.name')
                     ->label('Projects'),

@@ -5,7 +5,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 test('manager has full project access', function () {
-    $manager = User::factory()->create(['role' => 'manager']);
+    $manager = User::factory()->manager()->create();
     $project = Project::factory()->create();
 
     expect(Gate::forUser($manager)->allows('create', Project::class))->toBeTrue()
@@ -15,7 +15,7 @@ test('manager has full project access', function () {
 });
 
 test('project lead has full access only to assigned lead project', function () {
-    $lead = User::factory()->create(['role' => 'project_lead']);
+    $lead = User::factory()->projectLead()->create();
     $project = Project::factory()->create();
     $otherProject = Project::factory()->create();
 
@@ -27,14 +27,14 @@ test('project lead has full access only to assigned lead project', function () {
         ->and(Gate::forUser($lead)->allows('view', $otherProject))->toBeFalse();
 });
 
-test('team role can only view assigned projects', function () {
-    $frontend = User::factory()->create(['role' => 'frontend']);
+test('user role can only view assigned projects', function () {
+    $user = User::factory()->create();
     $project = Project::factory()->create();
     $otherProject = Project::factory()->create();
 
-    $project->workers()->attach($frontend);
+    $project->workers()->attach($user);
 
-    expect(Gate::forUser($frontend)->allows('view', $project))->toBeTrue()
-        ->and(Gate::forUser($frontend)->allows('update', $project))->toBeFalse()
-        ->and(Gate::forUser($frontend)->allows('view', $otherProject))->toBeFalse();
+    expect(Gate::forUser($user)->allows('view', $project))->toBeTrue()
+        ->and(Gate::forUser($user)->allows('update', $project))->toBeFalse()
+        ->and(Gate::forUser($user)->allows('view', $otherProject))->toBeFalse();
 });

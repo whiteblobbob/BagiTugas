@@ -14,14 +14,13 @@ class UserForm
             ->components([
                 TextInput::make('name')
                     ->required(),
-                TextInput::make('role')
+                TextInput::make('system_role')
                     ->nullable()
                     ->datalist([
-                        'manager',
-                        'project_lead',
-                        'frontend',
-                        'backend',
-                        'ui_ux',
+                        'TECH_SUPPORT',
+                        'MANAGER',
+                        'PROJECT_LEAD',
+                        'USER',
                     ]),
                 TextInput::make('email')
                     ->email()

@@ -11,7 +11,7 @@ class ProjectUserService
         return Project::findOrFail($projectId)->workers()->get();
     }
 
-    public function assignUser(int $projectId, int $userId, array $attributes): void
+    public function assignUser(int $projectId, string $userId, array $attributes): void
     {
         Project::findOrFail($projectId)
             ->workers()
@@ -21,7 +21,7 @@ class ProjectUserService
             ]]);
     }
 
-    public function removeUser(int $projectId, int $userId): void
+    public function removeUser(int $projectId, string $userId): void
     {
         Project::findOrFail($projectId)
             ->workers()

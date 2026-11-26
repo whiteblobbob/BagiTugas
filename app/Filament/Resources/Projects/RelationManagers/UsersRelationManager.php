@@ -29,14 +29,13 @@ class UsersRelationManager extends RelationManager
             ->components([
                 TextInput::make('name')
                     ->required(),
-                TextInput::make('role')
+                TextInput::make('system_role')
                     ->required()
                     ->datalist([
-                        'manager',
-                        'project_lead',
-                        'frontend',
-                        'backend',
-                        'ui_ux',
+                        'TECH_SUPPORT',
+                        'MANAGER',
+                        'PROJECT_LEAD',
+                        'USER',
                     ]),
                 TextInput::make('email')
                     ->email()
