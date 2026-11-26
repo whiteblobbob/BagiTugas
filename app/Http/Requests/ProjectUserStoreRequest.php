@@ -9,6 +9,9 @@ use Illuminate\Validation\Rule;
 
 class ProjectUserStoreRequest extends FormRequest
 {
+    /**
+     * Prepare the data for validation.
+     */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -16,6 +19,9 @@ class ProjectUserStoreRequest extends FormRequest
         ]);
     }
 
+    /**
+     * Determine if the user is authorized to make this request.
+     */
     public function authorize(): bool
     {
         $project = Project::find($this->route('project'));
@@ -29,10 +35,9 @@ class ProjectUserStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'project_id' => ['required', 'integer', Rule::exists('projects', 'id')],
+            'project_id' => ['required', 'string', Rule::exists('projects', 'id')],
             'user_id' => ['required', 'string', Rule::exists('users', 'id')],
-            'is_project_lead' => ['sometimes', 'boolean'],
-            'jobdesk' => ['nullable', 'string'],
+            'role_id' => ['nullable', 'string', Rule::exists('roles', 'id')],
         ];
     }
 }

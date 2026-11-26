@@ -12,7 +12,7 @@ class ProjectUserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(int $project, ProjectUserService $service)
+    public function index(string $project, ProjectUserService $service)
     {
         $projectModel = Project::findOrFail($project);
         Gate::authorize('view', $projectModel);
@@ -24,7 +24,7 @@ class ProjectUserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(int $project, ProjectUserStoreRequest $request, ProjectUserService $service)
+    public function store(string $project, ProjectUserStoreRequest $request, ProjectUserService $service)
     {
         Gate::authorize('update', Project::findOrFail($project));
         $validated = $request->validated();
@@ -52,7 +52,7 @@ class ProjectUserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $project, string $worker, ProjectUserService $service)
+    public function destroy(string $project, string $worker, ProjectUserService $service)
     {
         Gate::authorize('update', Project::findOrFail($project));
         $service->removeUser($project, $worker);

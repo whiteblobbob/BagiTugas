@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Project;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProjectStoreRequest extends FormRequest
 {
@@ -24,11 +25,13 @@ class ProjectStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string',
-            'client_name' => 'required|string',
-            'budget' => 'required|integer',
-            'deadline' => 'required|date',
-            'status' => 'in:planning,implementing,finished',
+            'project_lead_id' => ['nullable', 'string', Rule::exists('users', 'id')],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'client_name' => ['required', 'string', 'max:255'],
+            'budget' => ['required', 'integer'],
+            'deadline' => ['required', 'date'],
+            'status' => ['sometimes', 'in:PLANNING,IN_PROGRESS,FINISHED'],
         ];
     }
 }

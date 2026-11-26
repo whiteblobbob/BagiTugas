@@ -17,14 +17,11 @@ class ProjectsTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
-                // TextColumn::make('client_name')
-                //     ->searchable(),
-                // TextColumn::make('budget'),
+                TextColumn::make('lead.name')
+                    ->label('Project Lead')
+                    ->searchable(),
                 TextColumn::make('status')
                     ->searchable(),
-                // TextColumn::make('deadline')
-                //     ->dateTime()
-                //     ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

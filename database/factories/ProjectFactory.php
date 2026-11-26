@@ -18,10 +18,12 @@ class ProjectFactory extends Factory
     public function definition(): array
     {
         return [
+            'project_lead_id' => null,
             'name' => fake()->sentence(3),
+            'description' => fake()->paragraph(),
             'client_name' => fake()->name(),
             'budget' => fake()->numberBetween(1000, 100000),
-            'status' => fake()->randomElement(['planning', 'implementing', 'finished']),
+            'status' => fake()->randomElement(['PLANNING', 'IN_PROGRESS', 'FINISHED']),
             'deadline' => fake()->dateTimeBetween('now', '+12 months'),
         ];
     }

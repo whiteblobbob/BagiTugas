@@ -13,8 +13,11 @@ class ProjectInfolist
             ->components([
                 TextEntry::make('name'),
                 TextEntry::make('client_name'),
+                TextEntry::make('lead.name')
+                    ->label('Project Lead'),
                 TextEntry::make('budget'),
                 TextEntry::make('status'),
+                TextEntry::make('description'),
                 TextEntry::make('deadline')
                     ->dateTime(),
                 TextEntry::make('created_at')

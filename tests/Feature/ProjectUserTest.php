@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Project;
+use App\Models\Role;
 use App\Models\User;
 
 use function Pest\Laravel\assertDatabaseHas;
@@ -21,6 +22,23 @@ test('assign user', function () {
     assertDatabaseHas('project_user', [
         'project_id' => $project->id,
         'user_id' => $user->id,
+    ]);
+});
+
+test('assign user with role', function () {
+    $project = Project::factory()->create();
+    $user = User::factory()->create();
+    $role = Role::factory()->create();
+    $response = test()->postJson("/api/projects/{$project->id}/workers", [
+        'user_id' => $user->id,
+        'role_id' => $role->id,
+    ]);
+
+    $response->assertStatus(201);
+    assertDatabaseHas('project_user', [
+        'project_id' => $project->id,
+        'user_id' => $user->id,
+        'role_id' => $role->id,
     ]);
 });
 

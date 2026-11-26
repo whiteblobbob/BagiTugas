@@ -13,9 +13,11 @@ beforeEach(function () {
 test('create project', function () {
     $response = test()->postJson('/api/projects', [
         'name' => 'test',
+        'description' => 'A test project',
         'client_name' => 'test',
         'budget' => 10000,
         'deadline' => now(),
+        'status' => 'PLANNING',
     ]);
 
     $response->assertStatus(201);
@@ -23,7 +25,7 @@ test('create project', function () {
         'name' => 'test',
         'client_name' => 'test',
         'budget' => 10000,
-        'status' => 'planning',
+        'status' => 'PLANNING',
     ]);
 });
 
@@ -35,27 +37,27 @@ test('read projects', function () {
 });
 
 test('read project by id', function () {
-    Project::factory()->create();
+    $project = Project::factory()->create();
 
-    $response = test()->get('/api/projects/1');
+    $response = test()->get("/api/projects/{$project->id}");
     $response->assertStatus(200);
 });
 
 test('update project', function () {
-    Project::factory()->create();
-    $response = test()->patchJson('/api/projects/1', ['client_name' => 'test2']);
+    $project = Project::factory()->create();
+    $response = test()->patchJson("/api/projects/{$project->id}", ['client_name' => 'test2']);
 
     $response->assertStatus(200);
     assertDatabaseHas('projects', [
-        'id' => 1,
+        'id' => $project->id,
         'client_name' => 'test2',
     ]);
 });
 
 test('delete project', function () {
-    Project::factory()->create();
-    $response = test()->delete('/api/projects/1');
+    $project = Project::factory()->create();
+    $response = test()->delete("/api/projects/{$project->id}");
 
     $response->assertStatus(204);
-    assertDatabaseMissing('projects', ['id' => 1]);
+    assertDatabaseMissing('projects', ['id' => $project->id]);
 });

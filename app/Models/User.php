@@ -39,7 +39,8 @@ class User extends Authenticatable
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class, 'project_user')
-            ->withPivot(['jobdesk', 'is_project_lead']);
+            ->using(ProjectUser::class)
+            ->withPivot('role_id');
     }
 
     public function isTechSupport(): bool
@@ -65,10 +66,6 @@ class User extends Authenticatable
     public function isProjectLeadFor(Project $project): bool
     {
         return $this->isManager()
-            || ($this->isProjectLead()
-                && $this->projects()
-                    ->whereKey($project->getKey())
-                    ->wherePivot('is_project_lead', true)
-                    ->exists());
+            || ($this->isProjectLead() && $project->project_lead_id === $this->id);
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LinkProjectController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectUserController;
 use App\Http\Controllers\UserController;
@@ -14,5 +15,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('projects', ProjectController::class);
     Route::apiResource('users', UserController::class);
     Route::apiResource('projects.workers', ProjectUserController::class)
+        ->only(['index', 'store', 'destroy']);
+    Route::apiResource('projects.links', LinkProjectController::class)
         ->only(['index', 'store', 'destroy']);
 });

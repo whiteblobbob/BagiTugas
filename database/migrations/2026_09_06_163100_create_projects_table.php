@@ -12,12 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('projects', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('project_lead_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('name');
+            $table->text('description')->nullable();
             $table->string('client_name');
             $table->integer('budget');
-            $table->string('status')->default('planning');
+            $table->string('status')->default('PLANNING');
             $table->timestamp('deadline');
-            $table->id();
             $table->timestamps();
         });
     }

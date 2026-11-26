@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Projects\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -20,9 +22,19 @@ class ProjectForm
                     ->required()
                     ->numeric()
                     ->inputMode('decimal'),
-                TextInput::make('status')
-                    ->required()
-                    ->default('planning'),
+                Select::make('project_lead_id')
+                    ->relationship('lead', 'name')
+                    ->searchable()
+                    ->nullable(),
+                Select::make('status')
+                    ->options([
+                        'PLANNING' => 'PLANNING',
+                        'IN_PROGRESS' => 'IN_PROGRESS',
+                        'FINISHED' => 'FINISHED',
+                    ])
+                    ->default('PLANNING')
+                    ->required(),
+                Textarea::make('description'),
                 DateTimePicker::make('deadline')
                     ->required(),
             ]);

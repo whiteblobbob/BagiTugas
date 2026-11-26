@@ -53,7 +53,7 @@ class ProjectController extends Controller
      */
     public function update(ProjectUpdateRequest $request, string $id, ProjectService $projectService)
     {
-        $project = $projectService->getProject((int) $id);
+        $project = $projectService->getProject($id);
         abort_unless($project, 404);
         Gate::authorize('update', $project);
         $projectService->updateProject($id, $request->validated());
@@ -66,7 +66,7 @@ class ProjectController extends Controller
      */
     public function destroy(string $id, ProjectService $projectService)
     {
-        $project = $projectService->getProject((int) $id);
+        $project = $projectService->getProject($id);
         abort_unless($project, 404);
         Gate::authorize('delete', $project);
         $projectService->deleteProject($id);

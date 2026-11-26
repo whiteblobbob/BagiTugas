@@ -20,7 +20,10 @@ class ProjectPolicy
      */
     public function view(User $user, Project $project): bool
     {
-        return $user->isManager()
+        return $user->isTechSupport()
+            || $user->isManager()
+            || $user->isProjectLead()
+            || $project->project_lead_id === $user->getKey()
             || $project->workers()->whereKey($user->getKey())->exists();
     }
 
@@ -29,7 +32,7 @@ class ProjectPolicy
      */
     public function create(User $user): bool
     {
-        return $user->isManager();
+        return $user->isTechSupport() || $user->isManager();
     }
 
     /**
@@ -37,7 +40,9 @@ class ProjectPolicy
      */
     public function update(User $user, Project $project): bool
     {
-        return $user->isProjectLeadFor($project);
+        return $user->isTechSupport()
+            || $user->isManager()
+            || ($user->isProjectLead() && $project->project_lead_id === $user->getKey());
     }
 
     /**
@@ -45,7 +50,9 @@ class ProjectPolicy
      */
     public function delete(User $user, Project $project): bool
     {
-        return $user->isProjectLeadFor($project);
+        return $user->isTechSupport()
+            || $user->isManager()
+            || ($user->isProjectLead() && $project->project_lead_id === $user->getKey());
     }
 
     /**
@@ -53,7 +60,9 @@ class ProjectPolicy
      */
     public function restore(User $user, Project $project): bool
     {
-        return $user->isProjectLeadFor($project);
+        return $user->isTechSupport()
+            || $user->isManager()
+            || ($user->isProjectLead() && $project->project_lead_id === $user->getKey());
     }
 
     /**
@@ -61,6 +70,8 @@ class ProjectPolicy
      */
     public function forceDelete(User $user, Project $project): bool
     {
-        return $user->isProjectLeadFor($project);
+        return $user->isTechSupport()
+            || $user->isManager()
+            || ($user->isProjectLead() && $project->project_lead_id === $user->getKey());
     }
 }

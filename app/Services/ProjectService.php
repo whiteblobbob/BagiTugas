@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\User;
-use Flowframe\Trend\Trend;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProjectService
@@ -21,21 +20,19 @@ class ProjectService
     {
         $query = Project::query()->latest();
 
-        if (! $user->isManager()) {
+        if (! $user->isTechSupport() && ! $user->isManager() && ! $user->isProjectLead()) {
             $query->whereHas('workers', fn ($workers) => $workers->whereKey($user->getKey()));
         }
 
         return $query->paginate($perPage);
     }
 
-    public function getProject(int $id): ?Project
+    public function getProject(string $id): ?Project
     {
-        $project = Project::find($id);
-
-        return $project;
+        return Project::find($id);
     }
 
-    public function updateProject(int $id, array $attributes)
+    public function updateProject(string $id, array $attributes): void
     {
         $project = Project::find($id);
 
@@ -44,7 +41,7 @@ class ProjectService
         }
     }
 
-    public function deleteProject(int $id)
+    public function deleteProject(string $id): void
     {
         $project = Project::find($id);
 

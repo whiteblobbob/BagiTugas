@@ -12,7 +12,6 @@ use Filament\Actions\DetachBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
@@ -44,8 +43,6 @@ class UsersRelationManager extends RelationManager
                     ->password()
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(fn (?string $state): bool => filled($state)),
-                TextInput::make('jobdesk'),
-                Toggle::make('is_project_lead'),
             ]);
     }
 
@@ -54,7 +51,7 @@ class UsersRelationManager extends RelationManager
         return $schema
             ->components([
                 TextEntry::make('name'),
-                TextEntry::make('jobdesk'),
+                TextEntry::make('email'),
                 TextEntry::make('created_at')
                     ->dateTime()
                     ->placeholder('-'),
@@ -71,7 +68,7 @@ class UsersRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('jobdesk'),
+                TextColumn::make('email'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
