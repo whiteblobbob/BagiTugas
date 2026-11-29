@@ -13,6 +13,10 @@ class UserInfolist
             ->components([
                 TextEntry::make('name'),
                 TextEntry::make('system_role'),
+                TextEntry::make('roles.name')
+                    ->label('Roles')
+                    ->badge()
+                    ->placeholder('-'),
                 TextEntry::make('projects.name')
                     ->label('Projects'),
                 TextEntry::make('created_at')

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Projects\RelationManagers;
 
+use App\Models\Role;
 use Filament\Actions\AttachAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -11,6 +12,7 @@ use Filament\Actions\DetachAction;
 use Filament\Actions\DetachBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -43,6 +45,7 @@ class UsersRelationManager extends RelationManager
                     ->password()
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(fn (?string $state): bool => filled($state)),
+                self::roleSelect(),
             ]);
     }
 
@@ -52,6 +55,10 @@ class UsersRelationManager extends RelationManager
             ->components([
                 TextEntry::make('name'),
                 TextEntry::make('email'),
+                TextEntry::make('pivot.role.name')
+                    ->label('Project Role')
+                    ->badge()
+                    ->placeholder('-'),
                 TextEntry::make('created_at')
                     ->dateTime()
                     ->placeholder('-'),
@@ -69,6 +76,10 @@ class UsersRelationManager extends RelationManager
                 TextColumn::make('name')
                     ->searchable(),
                 TextColumn::make('email'),
+                TextColumn::make('pivot.role.name')
+                    ->label('Project Role')
+                    ->badge()
+                    ->placeholder('-'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -83,7 +94,11 @@ class UsersRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make(),
-                AttachAction::make(),
+                AttachAction::make()
+                    ->schema(fn (AttachAction $action): array => [
+                        $action->getRecordSelect(),
+                        self::roleSelect(),
+                    ]),
             ])
             ->recordActions([
                 ViewAction::make(),
@@ -97,5 +112,14 @@ class UsersRelationManager extends RelationManager
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    protected static function roleSelect(): Select
+    {
+        return Select::make('role_id')
+            ->label('Project Role')
+            ->options(fn (): array => Role::query()->orderBy('name')->pluck('name', 'id')->all())
+            ->searchable()
+            ->required();
     }
 }
