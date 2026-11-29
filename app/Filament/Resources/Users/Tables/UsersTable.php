@@ -19,6 +19,10 @@ class UsersTable
                     ->searchable(),
                 TextColumn::make('system_role')
                     ->searchable(),
+                TextColumn::make('roles.name')
+                    ->label('Roles')
+                    ->badge()
+                    ->placeholder('-'),
                 TextColumn::make('projects.name')
                     ->label('Projects'),
                 TextColumn::make('created_at')
