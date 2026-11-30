@@ -32,6 +32,12 @@ class UserForm
                 Select::make('projects')
                     ->multiple()
                     ->relationship(titleAttribute: 'name'),
+                Select::make('roles')
+                    ->label('Roles')
+                    ->multiple()
+                    ->relationship('roles', 'name')
+                    ->preload()
+                    ->searchable(),
             ]);
     }
 }
