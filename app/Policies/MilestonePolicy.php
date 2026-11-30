@@ -28,8 +28,12 @@ class MilestonePolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, Project $project): bool
+    public function create(User $user, Project $project = null): bool
     {
+        if (!$project) {
+            return false;
+        }
+
         return $this->canManageProject($user, $project);
     }
 

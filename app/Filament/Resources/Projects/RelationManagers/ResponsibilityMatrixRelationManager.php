@@ -17,6 +17,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
 
 class ResponsibilityMatrixRelationManager extends RelationManager
 {
@@ -40,7 +41,8 @@ class ResponsibilityMatrixRelationManager extends RelationManager
 
         return $table
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()
+                    ->authorize(fn (): bool => Gate::allows('create', [Milestone::class, $this->getOwnerRecord()])),
             ])
             ->recordTitleAttribute('name')
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('assignedMembers'))
