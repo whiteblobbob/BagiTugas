@@ -1,59 +1,59 @@
 # BagiTugas
 
-BagiTugas is a Laravel application for managing client projects and assigning people to them. It provides a JSON API for a separate frontend and a Filament admin panel for managing projects, users, and project membership. Projects track a client, budget, deadline, and delivery status; each assignment can include a job description and project lead flag.
+BagiTugas adalah aplikasi Laravel untuk mengelola proyek klien dan menugaskan orang ke proyek tersebut. Aplikasi ini menyediakan JSON API untuk frontend terpisah dan panel admin Filament untuk mengelola proyek, pengguna, serta keanggotaan proyek. Proyek mencatat klien, anggaran, tenggat waktu, dan status penyelesaian; setiap penugasan dapat menyertakan deskripsi pekerjaan dan penanda pimpinan proyek.
 
-This README describes the implementation in this repository, including differences between the API and admin panel and the configuration gaps that affect setup.
+README ini menjelaskan implementasi dalam repositori ini, termasuk perbedaan antara API dan panel admin serta celah konfigurasi yang memengaruhi penyiapan.
 
-## Contents
+## Isi
 
-- [Features and workflow](#features-and-workflow)
-- [Stack and requirements](#stack-and-requirements)
-- [Local setup](#local-setup)
-- [Configuration](#configuration)
-- [Roles and permissions](#roles-and-permissions)
-- [Admin panel and dashboard](#admin-panel-and-dashboard)
-- [Authentication](#authentication)
-- [API reference](#api-reference)
-- [Data model](#data-model)
-- [Code structure](#code-structure)
-- [Tests and maintenance](#tests-and-maintenance)
-- [Current limitations](#current-limitations)
-- [License](#license)
+- [Fitur dan alur kerja](#fitur-dan-alur-kerja)
+- [Stack dan persyaratan](#stack-dan-persyaratan)
+- [Penyiapan lokal](#penyiapan-lokal)
+- [Konfigurasi](#konfigurasi)
+- [Peran dan izin](#peran-dan-izin)
+- [Panel admin dan dasbor](#panel-admin-dan-dasbor)
+- [Autentikasi](#autentikasi)
+- [Referensi API](#referensi-api)
+- [Model data](#model-data)
+- [Struktur kode](#struktur-kode)
+- [Pengujian dan pemeliharaan](#pengujian-dan-pemeliharaan)
+- [Keterbatasan saat ini](#keterbatasan-saat-ini)
+- [Lisensi](#lisensi)
 
-## Features and workflow
+## Fitur dan alur kerja
 
-1. A manager creates user accounts and projects with a name, client, integer budget, and deadline.
-2. A manager assigns existing users to a project, optionally adding `jobdesk` and `is_project_lead` values to their membership.
-3. A user with the `project_lead` role and a lead assignment can update or delete that project and manage its workers. Other assigned users can read the project and worker list through the API.
-4. Projects use the API statuses `planning`, `implementing`, and `finished`. The API does not enforce a transition order.
-5. The admin panel provides project and user forms, detail pages, searchable tables, membership actions, and dashboard statistics and charts.
+1. Manajer membuat akun pengguna dan proyek dengan nama, klien, anggaran bilangan bulat, serta tenggat waktu.
+2. Manajer menugaskan pengguna yang sudah ada ke suatu proyek, dengan opsi menambahkan nilai `jobdesk` dan `is_project_lead` ke keanggotaan mereka.
+3. Pengguna dengan peran `project_lead` dan penugasan sebagai pimpinan dapat memperbarui atau menghapus proyek tersebut serta mengelola pekerjanya. Pengguna lain yang ditugaskan dapat membaca proyek dan daftar pekerja melalui API.
+4. Proyek menggunakan status API `planning`, `implementing`, dan `finished`. API tidak menerapkan urutan transisi.
+5. Panel admin menyediakan formulir proyek dan pengguna, halaman detail, tabel yang dapat dicari, tindakan keanggotaan, serta statistik dan grafik dasbor.
 
-Public registration creates a `frontend` user and starts a session. Managers can subsequently change that user's role. A project lead flag alone does not grant editing rights: the user's role must also be `project_lead`.
+Pendaftaran publik membuat pengguna `frontend` dan memulai sesi. Manajer selanjutnya dapat mengubah peran pengguna tersebut. Penanda pimpinan proyek saja tidak memberikan hak edit: peran pengguna juga harus `project_lead`.
 
-## Stack and requirements
+## Stack dan persyaratan
 
-| Component | Version or purpose |
+| Komponen | Versi atau tujuan |
 | --- | --- |
-| PHP | Project runtime: PHP 8.5; `composer.json` declares `^8.3`, but the locked dependency set requires PHP 8.4.1 or newer |
-| Laravel | 13.x; locked at 13.30.1 |
-| Filament | 5.x; locked at 5.8.4; admin resources and widgets |
-| Laravel Sanctum | 4.x; locked at 4.3.3; stateful API authentication |
-| Laravel Breeze | 2.x; authentication controller scaffolding |
-| Laravel Trend | 0.5.0; monthly project and budget aggregates |
-| Pest | 5.x; locked at 5.1.3; unit and feature tests |
-| Laravel Pint | PHP formatting |
-| Laravel Pail / Pao | Log viewing and development process management |
-| Laravel Boost | Development tools and framework guidance |
-| Composer | PHP dependency installation |
-| Database | SQLite by default; configurations also exist for MySQL, MariaDB, PostgreSQL, and SQL Server |
+| PHP | Runtime proyek: PHP 8.5; `composer.json` mendeklarasikan `^8.3`, tetapi kumpulan dependensi yang dikunci memerlukan PHP 8.4.1 atau lebih baru |
+| Laravel | 13.x; dikunci pada 13.30.1 |
+| Filament | 5.x; dikunci pada 5.8.4; resource dan widget admin |
+| Laravel Sanctum | 4.x; dikunci pada 4.3.3; autentikasi API berbasis sesi |
+| Laravel Breeze | 2.x; scaffolding controller autentikasi |
+| Laravel Trend | 0.5.0; agregat proyek dan anggaran bulanan |
+| Pest | 5.x; dikunci pada 5.1.3; pengujian unit dan fitur |
+| Laravel Pint | Pemformatan PHP |
+| Laravel Pail / Pao | Melihat log dan mengelola proses pengembangan |
+| Laravel Boost | Alat pengembangan dan panduan framework |
+| Composer | Instalasi dependensi PHP |
+| Basis data | SQLite secara default; konfigurasi juga tersedia untuk MySQL, MariaDB, PostgreSQL, dan SQL Server |
 
-Use PHP 8.5 with the extensions required by Composer and your selected database driver. The default database and test setup need PDO SQLite. Alternative databases have configuration entries but should be tested before use.
+Gunakan PHP 8.5 dengan ekstensi yang diperlukan oleh Composer dan driver basis data yang dipilih. Konfigurasi basis data dan pengujian default memerlukan PDO SQLite. Basis data alternatif memiliki entri konfigurasi, tetapi harus diuji sebelum digunakan.
 
-There is no separate frontend application or `package.json` in this checkout. The empty `package-lock.json` does not define a JavaScript build. The Filament interface uses package-provided assets.
+Tidak ada aplikasi frontend terpisah atau `package.json` dalam checkout ini. `package-lock.json` yang kosong tidak mendefinisikan build JavaScript. Antarmuka Filament menggunakan aset yang disediakan paket.
 
-## Local setup
+## Penyiapan lokal
 
-From the repository root, install the locked dependencies and create your environment file:
+Dari root repositori, instal dependensi yang dikunci dan buat file lingkungan:
 
 ```bash
 composer install
@@ -61,156 +61,156 @@ cp .env.example .env
 php artisan key:generate --no-interaction
 ```
 
-Keep an existing `.env` when updating an installation. Review its database settings before running migrations. For a fresh SQLite installation:
+Pertahankan `.env` yang sudah ada saat memperbarui instalasi. Tinjau pengaturan basis datanya sebelum menjalankan migrasi. Untuk instalasi SQLite baru:
 
 ```bash
 touch database/database.sqlite
 php artisan migrate --no-interaction
 ```
 
-Start the development server:
+Jalankan server pengembangan:
 
 ```bash
 php artisan serve --no-interaction
 ```
 
-Use the address printed by the server with these paths:
+Gunakan alamat yang dicetak server dengan path berikut:
 
-| Path | Purpose |
+| Path | Tujuan |
 | --- | --- |
-| `/` | JSON response containing the Laravel version |
-| `/up` | Framework health endpoint |
-| `/admin/login` | Filament login |
-| `/admin` | Authenticated dashboard |
-| `/admin/projects` | Project administration |
-| `/admin/users` | User administration, restricted by the user policy |
-| `/api` | Prefix for the API endpoints below; no API index route |
+| `/` | Respons JSON yang berisi versi Laravel |
+| `/up` | Endpoint kesehatan framework |
+| `/admin/login` | Login Filament |
+| `/admin` | Dasbor terautentikasi |
+| `/admin/projects` | Administrasi proyek |
+| `/admin/users` | Administrasi pengguna, dibatasi oleh kebijakan pengguna |
+| `/api` | Prefiks untuk endpoint API di bawah; tidak ada route indeks API |
 
-The application currently forces generated URLs to HTTPS in `AppServiceProvider`. Use an HTTPS-capable local host when following generated links, or account for this behavior when using the HTTP development server.
+Aplikasi saat ini memaksa URL yang dibuat menjadi HTTPS dalam `AppServiceProvider`. Gunakan host lokal yang mendukung HTTPS saat mengikuti tautan yang dibuat, atau perhitungkan perilaku ini saat menggunakan server pengembangan HTTP.
 
-### First manager account
+### Akun manajer pertama
 
-There is no automatic manager account. Register through `/register` using the session and CSRF flow below, then promote that account from a trusted local shell. Replace the email with the account you registered:
+Tidak ada akun manajer otomatis. Daftar melalui `/register` menggunakan alur sesi dan CSRF di bawah, lalu promosikan akun tersebut dari shell lokal tepercaya. Ganti email dengan akun yang Anda daftarkan:
 
 ```bash
 php artisan tinker --no-interaction --execute 'App\Models\User::where("email", "your-email@example.com")->firstOrFail()->update(["role" => "manager"]);'
 ```
 
-This changes the role of an existing account; it does not create another user. Use the registered password at `/admin/login`. Panel access currently works only when `APP_ENV=local`; see [current limitations](#current-limitations) for production access.
+Perintah ini mengubah peran akun yang sudah ada; tidak membuat pengguna lain. Gunakan kata sandi yang didaftarkan di `/admin/login`. Akses panel saat ini hanya berfungsi ketika `APP_ENV=local`; lihat [keterbatasan saat ini](#keterbatasan-saat-ini) untuk akses produksi.
 
-### Optional sample data
+### Data contoh opsional
 
 ```bash
 php artisan db:seed --no-interaction
 ```
 
-The seeder creates only `Test User` with email `test@example.com`, password `password`, and role `user`. That factory role has no manager or lead privileges and is outside the API's accepted role values. The seeder creates no projects or memberships and is intended for disposable development databases. Running it again can fail on the unique email constraint.
+Seeder hanya membuat `Test User` dengan email `test@example.com`, kata sandi `password`, dan peran `user`. Peran factory tersebut tidak memiliki hak manajer atau pimpinan dan berada di luar nilai peran yang diterima API. Seeder tidak membuat proyek atau keanggotaan dan ditujukan untuk basis data pengembangan yang dapat dibuang. Menjalankannya lagi dapat gagal karena batasan email unik.
 
-### Development scripts
+### Skrip pengembangan
 
-`composer run dev` invokes `php artisan dev`, which currently runs the server, queue listener, and Pail log viewer. Run `php artisan dev:list --no-interaction` to inspect the registered processes.
+`composer run dev` menjalankan `php artisan dev`, yang saat ini menjalankan server, listener antrean, dan penampil log Pail. Jalankan `php artisan dev:list --no-interaction` untuk memeriksa proses yang terdaftar.
 
-Use the manual setup above for this checkout. `composer run setup` installs dependencies, generates a key, and migrates, but then calls `npm install` and `npm run build`; those npm steps cannot build this repository without a `package.json`.
+Gunakan penyiapan manual di atas untuk checkout ini. `composer run setup` menginstal dependensi, membuat key, dan menjalankan migrasi, tetapi kemudian memanggil `npm install` dan `npm run build`; langkah npm tersebut tidak dapat membangun repositori ini tanpa `package.json`.
 
-## Configuration
+## Konfigurasi
 
-Start with [.env.example](.env.example). Application-specific settings live in [config](config) and [bootstrap/app.php](bootstrap/app.php).
+Mulai dengan [.env.example](.env.example). Pengaturan khusus aplikasi berada di [config](config) dan [bootstrap/app.php](bootstrap/app.php).
 
-| Setting | Current default or effect |
+| Pengaturan | Default atau efek saat ini |
 | --- | --- |
-| `APP_NAME` | Defaults to `Laravel`; the admin brand is separately set to `BagiTugas` |
-| `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY` | Environment, error detail, application base URL, and encryption key |
-| `APP_LOCALE`, `APP_FALLBACK_LOCALE`, `APP_FAKER_LOCALE` | Default to `en`, `en`, and `en_US`; application timezone is fixed to `UTC` in `config/app.php` |
-| `DB_CONNECTION` | `sqlite`; the default file is `database/database.sqlite` |
-| `DB_DATABASE` | Optional absolute SQLite path, or database name for another driver |
-| `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL` | Connection settings when using an external database |
-| `FRONTEND_URL` | Allowed CORS origin; defaults to localhost on port 3000; not included in `.env.example` |
-| `SANCTUM_STATEFUL_DOMAINS` | Comma-separated frontend hosts, including ports where needed, allowed to use session authentication |
-| `SESSION_DRIVER`, `SESSION_LIFETIME` | `database`, 120 minutes |
-| `SESSION_DOMAIN`, `SESSION_SECURE_COOKIE`, `SESSION_SAME_SITE` | Cookie settings for the chosen frontend/backend deployment |
-| `CACHE_STORE`, `QUEUE_CONNECTION` | Both default to `database`; migrations create the supporting tables |
-| `MAIL_MAILER` | `log`; messages go to application logs instead of being delivered |
+| `APP_NAME` | Default-nya `Laravel`; merek admin diatur terpisah menjadi `BagiTugas` |
+| `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY` | Lingkungan, detail error, URL dasar aplikasi, dan kunci enkripsi |
+| `APP_LOCALE`, `APP_FALLBACK_LOCALE`, `APP_FAKER_LOCALE` | Default-nya `en`, `en`, dan `en_US`; zona waktu aplikasi ditetapkan ke `UTC` dalam `config/app.php` |
+| `DB_CONNECTION` | `sqlite`; file default adalah `database/database.sqlite` |
+| `DB_DATABASE` | Path SQLite absolut opsional, atau nama basis data untuk driver lain |
+| `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL` | Pengaturan koneksi saat menggunakan basis data eksternal |
+| `FRONTEND_URL` | Origin CORS yang diizinkan; default ke localhost pada port 3000; tidak termasuk dalam `.env.example` |
+| `SANCTUM_STATEFUL_DOMAINS` | Host frontend yang dipisahkan koma, termasuk port bila diperlukan, yang diizinkan menggunakan autentikasi sesi |
+| `SESSION_DRIVER`, `SESSION_LIFETIME` | `database`, 120 menit |
+| `SESSION_DOMAIN`, `SESSION_SECURE_COOKIE`, `SESSION_SAME_SITE` | Pengaturan cookie untuk deployment frontend/backend yang dipilih |
+| `CACHE_STORE`, `QUEUE_CONNECTION` | Keduanya default ke `database`; migrasi membuat tabel pendukung |
+| `MAIL_MAILER` | `log`; pesan masuk ke log aplikasi dan tidak dikirim |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Configure actual mail delivery for password resets and verification notifications |
-| `LOG_CHANNEL`, `LOG_STACK`, `LOG_LEVEL` | Default to `stack`, `single`, and `debug` |
-| `FILESYSTEM_DISK` | `local`; public and S3 disk configurations also exist |
+| `LOG_CHANNEL`, `LOG_STACK`, `LOG_LEVEL` | Default-nya `stack`, `single`, dan `debug` |
+| `FILESYSTEM_DISK` | `local`; konfigurasi disk publik dan S3 juga tersedia |
 
-CORS permits all paths, methods, and headers for the configured frontend origin and supports credentials. Sanctum's defaults include common local hosts and incorporate the application URL and the host from `FRONTEND_URL`. Match these settings to the actual browser origin.
+CORS mengizinkan semua path, metode, dan header untuk origin frontend yang dikonfigurasi serta mendukung kredensial. Default Sanctum mencakup host lokal umum dan memasukkan URL aplikasi serta host dari `FRONTEND_URL`. Sesuaikan pengaturan ini dengan origin browser sebenarnya.
 
-Password reset links and successful verification redirects read `config('app.frontend_url')`, but `config/app.php` currently does not define that key. Setting `FRONTEND_URL` alone only configures the places that read the environment variable directly; it does not complete those redirect URLs.
+Tautan reset kata sandi dan pengalihan verifikasi yang berhasil membaca `config('app.frontend_url')`, tetapi `config/app.php` saat ini tidak mendefinisikan key tersebut. Menetapkan `FRONTEND_URL` saja hanya mengonfigurasi tempat yang membaca variabel lingkungan secara langsung; itu tidak melengkapi URL pengalihan tersebut.
 
-## Roles and permissions
+## Peran dan izin
 
-The following rules describe the API and model policies:
+Aturan berikut menjelaskan API dan kebijakan model:
 
-| Role | List/read projects and workers | Create projects | Update/delete projects and assign/remove workers | Manage users |
+| Peran | Daftar/baca proyek dan pekerja | Buat proyek | Perbarui/hapus proyek dan tetapkan/hapus pekerja | Kelola pengguna |
 | --- | --- | --- | --- | --- |
-| `manager` | All projects | Yes | All projects | Yes |
-| `project_lead` | Assigned projects | No | Assigned projects with `is_project_lead=true` | No |
-| `frontend` | Assigned projects | No | No | No |
-| `backend` | Assigned projects | No | No | No |
-| `ui_ux` | Assigned projects | No | No | No |
-| `null` or another stored role | Assigned projects | No | No | No |
+| `manager` | Semua proyek | Ya | Semua proyek | Ya |
+| `project_lead` | Proyek yang ditugaskan | Tidak | Proyek yang ditugaskan dengan `is_project_lead=true` | Tidak |
+| `frontend` | Proyek yang ditugaskan | Tidak | Tidak | Tidak |
+| `backend` | Proyek yang ditugaskan | Tidak | Tidak | Tidak |
+| `ui_ux` | Proyek yang ditugaskan | Tidak | Tidak | Tidak |
+| `null` atau peran tersimpan lainnya | Proyek yang ditugaskan | Tidak | Tidak | Tidak |
 
-Every `/api` endpoint requires authentication. User CRUD is manager-only. Non-managers receive only their assigned projects from `GET /api/projects`; attempting to read an existing unassigned project returns a forbidden response. `/api/user` returns the current user's own account regardless of role.
+Setiap endpoint `/api` memerlukan autentikasi. CRUD pengguna hanya untuk manajer. Non-manajer hanya menerima proyek yang ditugaskan kepada mereka dari `GET /api/projects`; upaya membaca proyek yang sudah ada tetapi tidak ditugaskan mengembalikan respons terlarang. `/api/user` mengembalikan akun pengguna saat ini tanpa memperhatikan peran.
 
-The API accepts `null` or an omitted role when a manager creates a user. Public registration always assigns `frontend`, ignoring any submitted role. The admin forms use text inputs with role suggestions, so their validation differs from the API.
+API menerima `null` atau peran yang dihilangkan ketika manajer membuat pengguna. Pendaftaran publik selalu menetapkan `frontend`, dengan mengabaikan peran yang dikirim. Formulir admin menggunakan input teks dengan saran peran, sehingga validasinya berbeda dari API.
 
-The admin project resource and widgets do not apply the API's assignment filter. Do not assume that the API visibility rules also scope admin lists or dashboard totals.
+Resource proyek admin dan widget tidak menerapkan filter penugasan API. Jangan menganggap aturan visibilitas API juga membatasi daftar admin atau total dasbor.
 
-## Admin panel and dashboard
+## Panel admin dan dasbor
 
-The panel uses the BagiTugas name, Plus Jakarta Sans font, and an amber primary color. Its login uses the application's user accounts.
+Panel menggunakan nama BagiTugas, font Plus Jakarta Sans, dan warna utama amber. Loginnya menggunakan akun pengguna aplikasi.
 
-- Project pages list, create, view, and edit records. Forms contain name, client, budget, status, and deadline. Detail pages also show creation and update timestamps. The main table searches name and status and offers optional timestamp columns, view/edit actions, and a configured bulk delete action.
-- User pages list, create, view, and edit accounts. Forms include name, nullable role, email, password, and a multiple-project selector. Password is required on creation; a blank password during editing is omitted from the saved data. Tables show names, roles, related projects, and optional timestamps.
-- Each project's workers relation manager has name/password/email/role fields plus `jobdesk` and `is_project_lead`. It configures create, attach, view, edit, detach, delete, bulk detach, and bulk delete actions, subject to Filament authorization and page mode. Detach removes membership; delete removes the user account itself.
+- Halaman proyek mencantumkan, membuat, melihat, dan mengedit catatan. Formulir berisi nama, klien, anggaran, status, dan tenggat waktu. Halaman detail juga menampilkan waktu pembuatan dan pembaruan. Tabel utama mencari nama dan status serta menyediakan kolom waktu opsional, tindakan lihat/edit, dan tindakan hapus massal yang dikonfigurasi.
+- Halaman pengguna mencantumkan, membuat, melihat, dan mengedit akun. Formulir mencakup nama, peran nullable, email, kata sandi, dan pemilih beberapa proyek. Kata sandi wajib saat pembuatan; kata sandi kosong saat pengeditan dihilangkan dari data yang disimpan. Tabel menampilkan nama, peran, proyek terkait, dan waktu opsional.
+- Pengelola relasi pekerja setiap proyek memiliki field nama/kata sandi/email/peran serta `jobdesk` dan `is_project_lead`. Pengelola ini mengonfigurasi tindakan buat, lampirkan, lihat, edit, lepas, hapus, lepas massal, dan hapus massal, sesuai otorisasi Filament dan mode halaman. Lepas menghapus keanggotaan; hapus menghapus akun pengguna itu sendiri.
 
-The registered dashboard widgets calculate:
+Widget dasbor yang terdaftar menghitung:
 
-| Widget label | Actual calculation |
+| Label widget | Perhitungan sebenarnya |
 | --- | --- |
-| Active Projects | Count of all projects, including finished ones |
-| Income | Sum of all project budgets, displayed with `Rp` and an abbreviated number |
-| Project Monthly Chart | Projects created per month in the current calendar year |
-| Income Monthly Chart | Sum of project budgets grouped by creation month in the current calendar year |
-| Upcoming Projects | A searchable project table with a sortable deadline column; no upcoming-only filter or default deadline order |
+| Proyek Aktif | Jumlah semua proyek, termasuk yang selesai |
+| Pendapatan | Jumlah seluruh anggaran proyek, ditampilkan dengan `Rp` dan angka yang disingkat |
+| Grafik Bulanan Proyek | Proyek yang dibuat per bulan pada tahun kalender berjalan |
+| Grafik Bulanan Pendapatan | Jumlah anggaran proyek yang dikelompokkan berdasarkan bulan pembuatan pada tahun kalender berjalan |
+| Proyek Mendatang | Tabel proyek yang dapat dicari dengan kolom tenggat waktu yang dapat diurutkan; tidak ada filter khusus mendatang atau pengurutan tenggat waktu default |
 
-Both monthly charts are line charts with January through December labels. These widgets query all projects. Budget totals represent stored budgets; the app has no invoice, payment, expense, or revenue-recognition records.
+Kedua grafik bulanan adalah grafik garis dengan label Januari hingga Desember. Widget ini mengambil semua proyek. Total anggaran mewakili anggaran yang tersimpan; aplikasi tidak memiliki catatan faktur, pembayaran, pengeluaran, atau pengakuan pendapatan.
 
-## Authentication
+## Autentikasi
 
-Authentication uses sessions and cookies. Sanctum's stateful middleware is prepended to the API middleware group, and all API routes use `auth:sanctum`. The application does not issue API tokens, and `User` does not include `HasApiTokens`.
+Autentikasi menggunakan sesi dan cookie. Middleware stateful Sanctum ditambahkan di awal grup middleware API, dan semua route API menggunakan `auth:sanctum`. Aplikasi tidak menerbitkan token API, dan `User` tidak menyertakan `HasApiTokens`.
 
-For a browser frontend:
+Untuk frontend browser:
 
-1. Request `GET /sanctum/csrf-cookie` with credentials enabled.
-2. Send `POST /login` or `POST /register` with credentials enabled and the decoded `XSRF-TOKEN` cookie as the `X-XSRF-TOKEN` header. Configure the HTTP client to maintain this header for subsequent state-changing requests.
-3. Send session cookies on API requests, with `Accept: application/json` and the appropriate `Origin` or `Referer` for stateful API handling.
-4. Send `POST /logout` with the same session and CSRF handling to end the session.
+1. Minta `GET /sanctum/csrf-cookie` dengan kredensial diaktifkan.
+2. Kirim `POST /login` atau `POST /register` dengan kredensial diaktifkan dan cookie `XSRF-TOKEN` yang telah didekode sebagai header `X-XSRF-TOKEN`. Konfigurasikan klien HTTP untuk mempertahankan header ini pada permintaan berikutnya yang mengubah data.
+3. Kirim cookie sesi pada permintaan API, dengan `Accept: application/json` dan `Origin` atau `Referer` yang sesuai untuk penanganan API stateful.
+4. Kirim `POST /logout` dengan sesi dan penanganan CSRF yang sama untuk mengakhiri sesi.
 
-| Method | Path | Access and response |
+| Metode | Path | Akses dan respons |
 | --- | --- | --- |
-| `GET` | `/sanctum/csrf-cookie` | Initializes CSRF cookies; `204` |
-| `POST` | `/register` | Guest; `name`, lowercase unique `email`, `password`, `password_confirmation`; logs in as `frontend`; `204` |
-| `POST` | `/login` | Guest; `email`, `password`, optional `remember`; regenerates the session; `204` |
-| `POST` | `/logout` | Authenticated; invalidates the session and regenerates the CSRF token; `204` |
-| `POST` | `/forgot-password` | Guest; `email`; sends a reset notification and returns a JSON `status` message |
-| `POST` | `/reset-password` | Guest; `token`, `email`, `password`, `password_confirmation`; returns a JSON `status` message |
-| `GET` | `/verify-email/{id}/{hash}` | Authenticated, signed link; throttled to 6 requests/minute; redirects after verification |
-| `POST` | `/email/verification-notification` | Authenticated; throttled to 6 requests/minute; JSON status, or a dashboard redirect if already verified |
-| `GET` | `/api/user` | Authenticated; returns the current user directly, without the CRUD response wrapper |
+| `GET` | `/sanctum/csrf-cookie` | Menginisialisasi cookie CSRF; `204` |
+| `POST` | `/register` | Tamu; `name`, `email` unik huruf kecil, `password`, `password_confirmation`; login sebagai `frontend`; `204` |
+| `POST` | `/login` | Tamu; `email`, `password`, `remember` opsional; membuat ulang sesi; `204` |
+| `POST` | `/logout` | Terautentikasi; membatalkan sesi dan membuat ulang token CSRF; `204` |
+| `POST` | `/forgot-password` | Tamu; `email`; mengirim notifikasi reset dan mengembalikan pesan `status` JSON |
+| `POST` | `/reset-password` | Tamu; `token`, `email`, `password`, `password_confirmation`; mengembalikan pesan `status` JSON |
+| `GET` | `/verify-email/{id}/{hash}` | Terautentikasi, tautan bertanda tangan; dibatasi 6 permintaan/menit; mengalihkan setelah verifikasi |
+| `POST` | `/email/verification-notification` | Terautentikasi; dibatasi 6 permintaan/menit; status JSON, atau pengalihan dasbor jika sudah diverifikasi |
+| `GET` | `/api/user` | Terautentikasi; mengembalikan pengguna saat ini secara langsung, tanpa pembungkus respons CRUD |
 
-Registration limits names and email addresses to 255 characters and uses Laravel's default password rule with confirmation. Login rate limiting tracks failed attempts by normalized email and IP and blocks further attempts after five failures until the limiter expires.
+Pendaftaran membatasi nama dan alamat email hingga 255 karakter dan menggunakan aturan kata sandi default Laravel dengan konfirmasi. Pembatasan laju login melacak upaya gagal berdasarkan email yang dinormalisasi dan IP, lalu memblokir upaya berikutnya setelah lima kegagalan sampai pembatas kedaluwarsa.
 
-Verification endpoints exist, but `User` does not implement `MustVerifyEmail`, and the API routes do not apply the custom `verified` middleware. Email verification is therefore not required for API access, and registration does not automatically send a verification email. The custom middleware would return `409` for an unverified user implementing that contract. The already-verified resend path redirects to `/dashboard`, which this backend does not serve.
+Endpoint verifikasi tersedia, tetapi `User` tidak mengimplementasikan `MustVerifyEmail`, dan route API tidak menerapkan middleware khusus `verified`. Karena itu, verifikasi email tidak diperlukan untuk akses API, dan pendaftaran tidak otomatis mengirim email verifikasi. Middleware khusus tersebut akan mengembalikan `409` untuk pengguna yang belum diverifikasi dan mengimplementasikan kontrak tersebut. Path pengalihan pengiriman ulang untuk pengguna yang sudah diverifikasi mengarah ke `/dashboard`, yang tidak disediakan backend ini.
 
-## API reference
+## Referensi API
 
-All paths below are relative to the backend. Send JSON request bodies with `Content-Type: application/json` and request JSON responses with `Accept: application/json`.
+Semua path di bawah relatif terhadap backend. Kirim body permintaan JSON dengan `Content-Type: application/json` dan minta respons JSON dengan `Accept: application/json`.
 
-### Response format
+### Format respons
 
-Project, user, and worker reads use this envelope; creation of a project or user returns the same structure with `201`:
+Pembacaan proyek, pengguna, dan pekerja menggunakan amplop ini; pembuatan proyek atau pengguna mengembalikan struktur yang sama dengan `201`:
 
 ```json
 {
@@ -219,23 +219,23 @@ Project, user, and worker reads use this envelope; creation of a project or user
 }
 ```
 
-Lists put an array in `data`. Project and user list queries sort newest first and paginate at 15 records; `?page=2` selects another page, but responses expose only the page's items, with no pagination totals or links. Worker lists are unpaginated.
+Daftar menempatkan array di dalam `data`. Kueri daftar proyek dan pengguna mengurutkan yang terbaru lebih dahulu dan melakukan pagination pada 15 catatan; `?page=2` memilih halaman lain, tetapi respons hanya menampilkan item halaman tersebut, tanpa total atau tautan pagination. Daftar pekerja tidak menggunakan pagination.
 
-Project/user updates return `200` with `{"success":true}`. Worker assignment returns `201` with `{"success":true}`. Deletes return `204` with no body. Clients should also handle `401` for unauthenticated API requests, `403` for denied access, `404` for missing resources, `419` for failed session/CSRF checks, and Laravel's `422` validation response containing `message` and `errors`.
+Pembaruan proyek/pengguna mengembalikan `200` dengan `{"success":true}`. Penugasan pekerja mengembalikan `201` dengan `{"success":true}`. Penghapusan mengembalikan `204` tanpa body. Klien juga harus menangani `401` untuk permintaan API tanpa autentikasi, `403` untuk akses yang ditolak, `404` untuk resource yang tidak ditemukan, `419` untuk pemeriksaan sesi/CSRF yang gagal, dan respons validasi Laravel `422` yang berisi `message` dan `errors`.
 
-Errors do not consistently use a `success` field. For example, a missing project on the show endpoint explicitly returns `{"success":false,"message":"Project not found"}`. Some missing-project update/assignment requests return `403` during Form Request authorization before reaching the controller's not-found handling.
+Error tidak selalu menggunakan field `success`. Misalnya, proyek yang tidak ditemukan pada endpoint show secara eksplisit mengembalikan `{"success":false,"message":"Project not found"}`. Beberapa permintaan pembaruan/penugasan proyek yang tidak ditemukan mengembalikan `403` selama otorisasi Form Request sebelum mencapai penanganan tidak ditemukan di controller.
 
-### Projects
+### Proyek
 
-| Method | Path | Permission |
+| Metode | Path | Izin |
 | --- | --- | --- |
-| `GET` | `/api/projects` | Authenticated; results scoped as described above |
-| `POST` | `/api/projects` | Manager |
-| `GET` | `/api/projects/{project}` | Manager or assigned user |
-| `PUT/PATCH` | `/api/projects/{project}` | Manager or assigned project lead |
-| `DELETE` | `/api/projects/{project}` | Manager or assigned project lead |
+| `GET` | `/api/projects` | Terautentikasi; hasil dibatasi seperti dijelaskan di atas |
+| `POST` | `/api/projects` | Manajer |
+| `GET` | `/api/projects/{project}` | Manajer atau pengguna yang ditugaskan |
+| `PUT/PATCH` | `/api/projects/{project}` | Manajer atau pimpinan proyek yang ditugaskan |
+| `DELETE` | `/api/projects/{project}` | Manajer atau pimpinan proyek yang ditugaskan |
 
-Example creation payload:
+Contoh payload pembuatan:
 
 ```json
 {
@@ -247,29 +247,29 @@ Example creation payload:
 }
 ```
 
-| Field | Create | Update |
+| Field | Pembuatan | Pembaruan |
 | --- | --- | --- |
-| `name` | Required string | Optional string |
-| `client_name` | Required string | Optional string |
-| `budget` | Required integer | Optional integer |
-| `deadline` | Required date | Optional date |
-| `status` | Optional: `planning`, `implementing`, or `finished`; defaults to `planning` | Optional; same allowed values |
+| `name` | String wajib | String opsional |
+| `client_name` | String wajib | String opsional |
+| `budget` | Bilangan bulat wajib | Bilangan bulat opsional |
+| `deadline` | Tanggal wajib | Tanggal opsional |
+| `status` | Opsional: `planning`, `implementing`, atau `finished`; default ke `planning` | Opsional; nilai yang diizinkan sama |
 
-Updates are partial for both PUT and PATCH. The API sets no minimum budget and does not require a future deadline. Dates are cast to datetimes, budgets to integers. There is no separate client entity or automatic assignment of the project creator.
+Pembaruan bersifat parsial untuk PUT dan PATCH. API tidak menetapkan anggaran minimum dan tidak mewajibkan tenggat waktu di masa depan. Tanggal di-cast menjadi datetime, anggaran menjadi bilangan bulat. Tidak ada entitas klien terpisah atau penugasan otomatis pembuat proyek.
 
-### Users
+### Pengguna
 
-All user management endpoints require a manager:
+Semua endpoint pengelolaan pengguna memerlukan manajer:
 
-| Method | Path | Action |
+| Metode | Path | Tindakan |
 | --- | --- | --- |
-| `GET` | `/api/users` | List users |
-| `POST` | `/api/users` | Create user |
-| `GET` | `/api/users/{user}` | Read user |
-| `PUT/PATCH` | `/api/users/{user}` | Partially update user |
-| `DELETE` | `/api/users/{user}` | Delete user and cascade their project memberships |
+| `GET` | `/api/users` | Daftar pengguna |
+| `POST` | `/api/users` | Buat pengguna |
+| `GET` | `/api/users/{user}` | Baca pengguna |
+| `PUT/PATCH` | `/api/users/{user}` | Perbarui sebagian pengguna |
+| `DELETE` | `/api/users/{user}` | Hapus pengguna dan cascade keanggotaan proyeknya |
 
-Example creation payload:
+Contoh payload pembuatan:
 
 ```json
 {
@@ -280,24 +280,24 @@ Example creation payload:
 }
 ```
 
-| Field | Create | Update |
+| Field | Pembuatan | Pembaruan |
 | --- | --- | --- |
-| `name` | Required string | Optional string |
-| `role` | Optional, nullable; `manager`, `project_lead`, `frontend`, `backend`, or `ui_ux` | Optional, nullable; same allowed values |
-| `email` | Required valid, unique email | Optional valid, unique email |
-| `password` | Required string, minimum 8 characters | Optional string, minimum 8 characters |
+| `name` | String wajib | String opsional |
+| `role` | Opsional, nullable; `manager`, `project_lead`, `frontend`, `backend`, atau `ui_ux` | Opsional, nullable; nilai yang diizinkan sama |
+| `email` | Email valid dan unik wajib | Email valid dan unik opsional |
+| `password` | String wajib, minimal 8 karakter | String opsional, minimal 8 karakter |
 
-The update email rule does not exclude the current user, so resubmitting an unchanged email fails uniqueness validation. Omit it when changing other fields. Omit the password to preserve it; an explicitly empty password fails API validation. Passwords are hashed by the model and hidden from responses, along with remember tokens.
+Aturan email pembaruan tidak mengecualikan pengguna saat ini, sehingga mengirim ulang email yang tidak berubah gagal dalam validasi keunikan. Hilangkan field tersebut saat mengubah field lain. Hilangkan kata sandi untuk mempertahankannya; kata sandi yang secara eksplisit kosong gagal dalam validasi API. Kata sandi di-hash oleh model dan disembunyikan dari respons, bersama dengan token pengingat.
 
-### Project workers
+### Pekerja proyek
 
-| Method | Path | Permission and behavior |
+| Metode | Path | Izin dan perilaku |
 | --- | --- | --- |
-| `GET` | `/api/projects/{project}/workers` | Manager or assigned user; returns users with membership data under `pivot` |
-| `POST` | `/api/projects/{project}/workers` | Manager or assigned project lead; attaches a user or updates their existing membership |
-| `DELETE` | `/api/projects/{project}/workers/{worker}` | Manager or assigned project lead; detaches the user without deleting the account |
+| `GET` | `/api/projects/{project}/workers` | Manajer atau pengguna yang ditugaskan; mengembalikan pengguna dengan data keanggotaan di bawah `pivot` |
+| `POST` | `/api/projects/{project}/workers` | Manajer atau pimpinan proyek yang ditugaskan; melampirkan pengguna atau memperbarui keanggotaan yang sudah ada |
+| `DELETE` | `/api/projects/{project}/workers/{worker}` | Manajer atau pimpinan proyek yang ditugaskan; melepaskan pengguna tanpa menghapus akun |
 
-Example assignment payload:
+Contoh payload penugasan:
 
 ```json
 {
@@ -307,108 +307,108 @@ Example assignment payload:
 }
 ```
 
-`user_id` must be an existing user's integer ID. The project ID comes from the route and must exist; clients do not need to send `project_id`. `jobdesk` is an optional nullable string, and `is_project_lead` is an optional boolean defaulting to `false`.
+`user_id` harus berupa ID bilangan bulat pengguna yang sudah ada. ID proyek berasal dari route dan harus ada; klien tidak perlu mengirim `project_id`. `jobdesk` adalah string nullable opsional, dan `is_project_lead` adalah boolean opsional dengan default `false`.
 
-POST uses `syncWithoutDetaching`, so it preserves other workers and updates an existing membership instead of creating a duplicate. Omitted `jobdesk` and `is_project_lead` values are saved as `null` and `false`, including when updating an existing assignment. Include both fields when preserving their previous values. `{worker}` is the user ID, not the pivot row ID; detaching a nonexistent membership still succeeds with `204`.
+POST menggunakan `syncWithoutDetaching`, sehingga mempertahankan pekerja lain dan memperbarui keanggotaan yang sudah ada, bukan membuat duplikat. Nilai `jobdesk` dan `is_project_lead` yang dihilangkan disimpan sebagai `null` dan `false`, termasuk saat memperbarui penugasan yang sudah ada. Sertakan kedua field saat mempertahankan nilai sebelumnya. `{worker}` adalah ID pengguna, bukan ID baris pivot; melepaskan keanggotaan yang tidak ada tetap berhasil dengan `204`.
 
-## Data model
+## Model data
 
-| Table | Stored data and relationships |
+| Tabel | Data tersimpan dan relasi |
 | --- | --- |
-| `users` | ID, name, nullable role, unique email, nullable email verification timestamp, password, remember token, creation/update timestamps |
-| `projects` | ID, name, client name, integer budget, status defaulting to `planning`, deadline timestamp, creation/update timestamps |
-| `project_user` | ID, project/user foreign keys, lead flag defaulting to false, nullable job description, creation/update timestamps; unique project/user pair |
-| `password_reset_tokens` | Email-keyed password reset tokens and creation time |
-| `sessions` | Database-backed session payloads and activity metadata |
-| `cache`, `cache_locks` | Database cache and lock storage |
-| `jobs`, `job_batches`, `failed_jobs` | Database queue infrastructure |
-| `personal_access_tokens` | Sanctum token storage migration; no token issuance workflow is implemented |
+| `users` | ID, nama, peran nullable, email unik, timestamp verifikasi email nullable, kata sandi, token pengingat, timestamp pembuatan/pembaruan |
+| `projects` | ID, nama, nama klien, anggaran bilangan bulat, status dengan default `planning`, timestamp tenggat waktu, timestamp pembuatan/pembaruan |
+| `project_user` | ID, foreign key proyek/pengguna, penanda pimpinan dengan default false, deskripsi pekerjaan nullable, timestamp pembuatan/pembaruan; pasangan proyek/pengguna unik |
+| `password_reset_tokens` | Token reset kata sandi berbasis email dan waktu pembuatan |
+| `sessions` | Payload sesi berbasis basis data dan metadata aktivitas |
+| `cache`, `cache_locks` | Penyimpanan cache dan lock berbasis basis data |
+| `jobs`, `job_batches`, `failed_jobs` | Infrastruktur antrean basis data |
+| `personal_access_tokens` | Migrasi penyimpanan token Sanctum; tidak ada alur penerbitan token yang diimplementasikan |
 
-`Project::workers()` and `User::projects()` form a many-to-many relationship through `project_user` and expose `jobdesk` and `is_project_lead` on the pivot. Deleting a project or user cascades its membership rows. Neither model uses soft deletes, so application deletes are permanent.
+`Project::workers()` dan `User::projects()` membentuk relasi many-to-many melalui `project_user` dan mengekspos `jobdesk` serta `is_project_lead` pada pivot. Menghapus proyek atau pengguna akan melakukan cascade pada baris keanggotaannya. Kedua model tidak menggunakan soft delete, sehingga penghapusan aplikasi bersifat permanen.
 
-Membership migrations include timestamps, but the relationships do not call `withTimestamps()`, so the current attach/sync operations do not automatically maintain them. The standalone `ProjectUser` model is not used by the assignment service and does not override its inferred table name to `project_user`; membership operations use the relationship instead.
+Migrasi keanggotaan menyertakan timestamp, tetapi relasi tidak memanggil `withTimestamps()`, sehingga operasi attach/sync saat ini tidak memeliharanya secara otomatis. Model `ProjectUser` mandiri tidak digunakan oleh layanan penugasan dan tidak mengganti nama tabel yang diturunkan menjadi `project_user`; operasi keanggotaan menggunakan relasi tersebut.
 
-## Code structure
+## Struktur kode
 
-| Location | Responsibility |
+| Lokasi | Tanggung jawab |
 | --- | --- |
-| `app/Http/Controllers` | Project, user, and worker JSON endpoints; controllers call services and authorize operations |
-| `app/Http/Controllers/Auth` | Registration, login/logout, password reset, and verification responses |
-| `app/Http/Requests` | API validation and request authorization; login validation and rate limiting |
-| `app/Http/Middleware` | Custom JSON-oriented email verification middleware |
-| `app/Services` | Project/user persistence, project listing scope, and worker attach/detach operations |
-| `app/Models` | Eloquent attributes, casts, relationships, and role helpers |
-| `app/Policies` | Project and user authorization rules |
-| `app/Filament/Resources` | Project/user pages, form schemas, detail schemas, tables, and workers relation manager |
-| `app/Filament/Widgets` | Five dashboard statistics, chart, and table widgets |
-| `app/Providers` | Forced HTTPS URL generation, password-reset URL customization, and Filament panel registration |
-| `bootstrap/app.php` | Route registration, health route, stateful API middleware, `verified` alias, and JSON exception rendering for API paths |
-| `routes/api.php` | Authenticated API resource routes |
-| `routes/auth.php`, `routes/web.php` | Session authentication routes and root version response |
-| `routes/console.php` | Default `inspire` command; no application schedules are defined |
-| `config` | Database, auth/session, CORS, Sanctum, mail, cache/queue, filesystem, logging, and service settings |
-| `database/migrations` | Application and Laravel infrastructure tables |
-| `database/factories`, `database/seeders` | Test/development data; project/user factories, an empty assignment factory, and a single-user seeder |
-| `resources/views` | Placeholder directory; no custom frontend pages |
-| `tests/Feature`, `tests/Unit` | Pest tests |
+| `app/Http/Controllers` | Endpoint JSON proyek, pengguna, dan pekerja; controller memanggil layanan dan mengotorisasi operasi |
+| `app/Http/Controllers/Auth` | Respons pendaftaran, login/logout, reset kata sandi, dan verifikasi |
+| `app/Http/Requests` | Validasi API dan otorisasi permintaan; validasi login dan pembatasan laju |
+| `app/Http/Middleware` | Middleware verifikasi email berorientasi JSON khusus |
+| `app/Services` | Persistensi proyek/pengguna, cakupan daftar proyek, serta operasi attach/detach pekerja |
+| `app/Models` | Atribut Eloquent, cast, relasi, dan helper peran |
+| `app/Policies` | Aturan otorisasi proyek dan pengguna |
+| `app/Filament/Resources` | Halaman proyek/pengguna, skema formulir, skema detail, tabel, dan pengelola relasi pekerja |
+| `app/Filament/Widgets` | Lima widget statistik, grafik, dan tabel dasbor |
+| `app/Providers` | Pembuatan URL HTTPS paksa, kustomisasi URL reset kata sandi, dan pendaftaran panel Filament |
+| `bootstrap/app.php` | Pendaftaran route, route kesehatan, middleware API stateful, alias `verified`, dan rendering exception JSON untuk path API |
+| `routes/api.php` | Route resource API terautentikasi |
+| `routes/auth.php`, `routes/web.php` | Route autentikasi sesi dan respons versi root |
+| `routes/console.php` | Perintah `inspire` default; tidak ada jadwal aplikasi yang didefinisikan |
+| `config` | Pengaturan basis data, auth/session, CORS, Sanctum, mail, cache/queue, filesystem, logging, dan layanan |
+| `database/migrations` | Tabel aplikasi dan infrastruktur Laravel |
+| `database/factories`, `database/seeders` | Data pengujian/pengembangan; factory proyek/pengguna, factory penugasan kosong, dan seeder satu pengguna |
+| `resources/views` | Direktori placeholder; tidak ada halaman frontend khusus |
+| `tests/Feature`, `tests/Unit` | Pengujian Pest |
 
-The API returns Eloquent JSON through controllers rather than API Resource classes and has no versioned route prefix. Filament resources use Eloquent directly rather than the API services.
+API mengembalikan JSON Eloquent melalui controller, bukan melalui class API Resource, dan tidak memiliki prefiks route berversi. Resource Filament menggunakan Eloquent secara langsung, bukan layanan API.
 
-## Tests and maintenance
+## Pengujian dan pemeliharaan
 
-Feature tests use `RefreshDatabase`, an in-memory SQLite database, array-backed sessions/cache/mail, and synchronous queues as configured in [phpunit.xml](phpunit.xml) and [tests/Pest.php](tests/Pest.php). Existing tests cover project/user CRUD, nullable user roles, worker assignment/removal, manager/lead/team policies, registration, authentication, password reset, and signed email verification. Some example test files only check the root route; there are no dedicated Filament interaction tests.
+Pengujian fitur menggunakan `RefreshDatabase`, basis data SQLite in-memory, sesi/cache/mail berbasis array, dan antrean sinkron seperti yang dikonfigurasi dalam [phpunit.xml](phpunit.xml) dan [tests/Pest.php](tests/Pest.php). Pengujian yang ada mencakup CRUD proyek/pengguna, peran pengguna nullable, penugasan/penghapusan pekerja, kebijakan manajer/pimpinan/tim, pendaftaran, autentikasi, reset kata sandi, dan verifikasi email bertanda tangan. Beberapa file pengujian contoh hanya memeriksa route root; tidak ada pengujian interaksi Filament khusus.
 
-Run the complete suite:
+Jalankan seluruh suite:
 
 ```bash
 php artisan test --compact
 ```
 
-Run a focused file directly, including when vendor executables lack executable permission:
+Jalankan file yang terfokus secara langsung, termasuk ketika executable vendor tidak memiliki izin eksekusi:
 
 ```bash
 php vendor/bin/pest --compact tests/Feature/AuthorizationTest.php
 ```
 
-`composer run test` clears cached configuration before invoking Artisan's test command. Do not append `--no-interaction` to `php artisan test`; this command forwards it to the test runner, which does not support that option.
+`composer run test` menghapus cache konfigurasi sebelum memanggil perintah pengujian Artisan. Jangan menambahkan `--no-interaction` ke `php artisan test`; perintah ini meneruskannya ke test runner, yang tidak mendukung opsi tersebut.
 
-Useful maintenance commands:
+Perintah pemeliharaan yang berguna:
 
 ```bash
-# Inspect routes and development processes.
+# Memeriksa route dan proses pengembangan.
 php artisan route:list --no-interaction
 php artisan dev:list --no-interaction
 
-# Apply migrations or clear generated framework caches.
+# Menerapkan migrasi atau menghapus cache framework yang dibuat.
 php artisan migrate --no-interaction
 php artisan optimize:clear --no-interaction
 
-# Republish Filament assets if needed.
+# Mempublikasikan ulang aset Filament bila diperlukan.
 php artisan filament:assets --no-interaction
 
-# Process queued jobs when using a queue connection.
+# Memproses job yang diantrikan saat menggunakan koneksi antrean.
 php artisan queue:work --no-interaction
 
-# Format changed PHP files.
+# Memformat file PHP yang diubah.
 php vendor/bin/pint --dirty --format agent
 ```
 
-The default log mailer writes notifications to application logs, normally `storage/logs/laravel.log`. Database sessions and cache require migrations before authentication works.
+Mailer log default menulis notifikasi ke log aplikasi, biasanya `storage/logs/laravel.log`. Sesi dan cache basis data memerlukan migrasi sebelum autentikasi berfungsi.
 
-## Current limitations
+## Keterbatasan saat ini
 
-These are existing implementation details to account for when integrating or deploying:
+Berikut adalah detail implementasi yang sudah ada dan perlu diperhatikan saat integrasi atau deployment:
 
-- Production panel access is incomplete: `User` does not implement Filament's `FilamentUser` contract or `canAccessPanel()`. Filament denies panel access outside the `local` environment for this model.
-- The API scopes project lists to assignments, while the admin project list and all dashboard widgets query all projects. There is no custom panel access rule restricting login to managers in local environments.
-- Dashboard labels do not apply active/upcoming filters or track collected income. Their exact calculations are documented above.
-- Verification is optional in practice. Frontend redirect configuration is incomplete, and the already-verified notification redirect targets a backend path that does not exist.
-- HTTPS URL generation is unconditional, including local development.
-- API and admin validation differ: the admin status field is free text and role fields use suggestions rather than the API's allowed-value rules. API budgets have no nonnegative constraint, and unchanged emails fail user-update uniqueness validation.
-- There is no API endpoint for issuing tokens, managing roles separately, editing memberships with PATCH, uploading files, or managing separate task/checklist records. Membership details are updated through the worker POST endpoint.
-- No billing, payment collection, automatic deadline reminders, or application-specific scheduled jobs are implemented. Optional storage and external-service configuration entries do not imply corresponding product features.
+- Akses panel produksi belum lengkap: `User` tidak mengimplementasikan kontrak `FilamentUser` Filament atau `canAccessPanel()`. Filament menolak akses panel di luar lingkungan `local` untuk model ini.
+- API membatasi daftar proyek berdasarkan penugasan, sedangkan daftar proyek admin dan semua widget dasbor mengambil semua proyek. Tidak ada aturan akses panel khusus yang membatasi login hanya untuk manajer di lingkungan lokal.
+- Label dasbor tidak menerapkan filter aktif/mendatang atau melacak pendapatan yang terkumpul. Perhitungan persisnya didokumentasikan di atas.
+- Verifikasi pada praktiknya opsional. Konfigurasi pengalihan frontend belum lengkap, dan pengalihan notifikasi untuk pengguna yang sudah diverifikasi mengarah ke path backend yang tidak ada.
+- Pembuatan URL HTTPS tidak bersyarat, termasuk dalam pengembangan lokal.
+- Validasi API dan admin berbeda: field status admin berupa teks bebas dan field peran menggunakan saran, bukan aturan nilai yang diizinkan API. Anggaran API tidak memiliki batas nonnegatif, dan email yang tidak berubah gagal dalam validasi keunikan pembaruan pengguna.
+- Tidak ada endpoint API untuk menerbitkan token, mengelola peran secara terpisah, mengedit keanggotaan dengan PATCH, mengunggah file, atau mengelola catatan tugas/checklist terpisah. Detail keanggotaan diperbarui melalui endpoint POST pekerja.
+- Tidak ada penagihan, pengumpulan pembayaran, pengingat tenggat waktu otomatis, atau job terjadwal khusus aplikasi yang diimplementasikan. Entri konfigurasi penyimpanan dan layanan eksternal opsional tidak berarti fitur produk terkait tersedia.
 - `composer run setup` references a missing JavaScript manifest. Use the manual PHP/Filament setup until a frontend build is added.
 
-## License
+## Lisensi
 
-`composer.json` declares the project license as MIT. This repository currently has no standalone license file.
+`composer.json` menyatakan lisensi proyek sebagai MIT. Repositori ini saat ini tidak memiliki file lisensi mandiri.
