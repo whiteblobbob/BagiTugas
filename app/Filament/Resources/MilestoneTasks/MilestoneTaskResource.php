@@ -6,6 +6,7 @@ use App\Filament\Resources\MilestoneTasks\Pages\CreateMilestoneTask;
 use App\Filament\Resources\MilestoneTasks\Pages\EditMilestoneTask;
 use App\Filament\Resources\MilestoneTasks\Pages\ListMilestoneTasks;
 use App\Filament\Resources\MilestoneTasks\Pages\ViewMilestoneTask;
+use App\Filament\Resources\MilestoneTasks\RelationManagers\MilestoneTaskCommentsRelationManager;
 use App\Filament\Resources\MilestoneTasks\Schemas\MilestoneTaskForm;
 use App\Filament\Resources\MilestoneTasks\Schemas\MilestoneTaskInfolist;
 use App\Filament\Resources\MilestoneTasks\Tables\MilestoneTasksTable;
@@ -40,7 +41,7 @@ class MilestoneTaskResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            MilestoneTaskCommentsRelationManager::class,
         ];
     }
 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Milestone extends Model
 {
@@ -40,5 +41,10 @@ class Milestone extends Model
     public function assignedMembers(): HasMany
     {
         return $this->hasMany(MilestoneUser::class);
+    }
+
+    public function tasks(): HasManyThrough
+    {
+        return $this->hasManyThrough(MilestoneTask::class, MilestoneUser::class, 'milestone_id', 'milestone_user_id');
     }
 }

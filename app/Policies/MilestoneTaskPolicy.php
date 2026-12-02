@@ -28,12 +28,24 @@ class MilestoneTaskPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, Milestone $milestone): bool
+    public function create(User $user, ?Milestone $milestone = null): bool
     {
-        $project = $milestone->project;
+        if (! $milestone) {
+            return $user->isTechSupport() || $user->isManager() || $user->isProjectLead();
+        }
 
-        return $this->canManageProject($user, $project)
-            || $project->workers()->whereKey($user->getKey())->exists();
+        return $this->canManageProject($user, $milestone->project)
+            || $milestone->assignedMembers()
+                ->whereHas('projectUser', fn ($query) => $query->where('user_id', $user->getKey()))
+                ->exists();
+    }
+
+    /**
+     * Determine whether the user can accept or reject a task that is in review.
+     */
+    public function review(User $user, MilestoneTask $task): bool
+    {
+        return $this->canManage($user, $task);
     }
 
     /**

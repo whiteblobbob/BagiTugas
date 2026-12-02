@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Projects\RelationManagers;
 
+use App\Filament\Resources\Milestones\MilestoneResource;
 use App\Models\Milestone;
 use App\Models\MilestoneUser;
 use App\Models\ProjectUser;
@@ -9,6 +10,7 @@ use App\Models\Role;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
@@ -60,6 +62,8 @@ class ResponsibilityMatrixRelationManager extends RelationManager
                 )->all(),
             ])
             ->recordActions([
+                ViewAction::make()
+                    ->url(fn (Milestone $record): string => MilestoneResource::getUrl('view', ['record' => $record])),
                 EditAction::make(),
                 DeleteAction::make(),
             ]);

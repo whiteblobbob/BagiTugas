@@ -11,10 +11,20 @@ class MilestoneTaskInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('milestoneUser.id')
-                    ->label('Milestone user'),
+                TextEntry::make('milestoneUser.role.name')
+                    ->label('Role')
+                    ->badge(),
+                TextEntry::make('milestoneUser.projectUser.user.name')
+                    ->label('Assigned to'),
                 TextEntry::make('name'),
-                TextEntry::make('status'),
+                TextEntry::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'IN_PROGRESS' => 'warning',
+                        'IN_REVIEW' => 'info',
+                        'FINISHED' => 'success',
+                        default => 'gray',
+                    }),
                 TextEntry::make('created_at')
                     ->dateTime()
                     ->placeholder('-'),
