@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MilestoneTasks\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Schema;
 
 class MilestoneTaskInfolist
@@ -31,6 +32,10 @@ class MilestoneTaskInfolist
                 TextEntry::make('updated_at')
                     ->dateTime()
                     ->placeholder('-'),
+                ViewEntry::make('comments')
+                    ->label(null)
+                    ->view('filament.infolists.comment-thread', ['subjectType' => 'task'])
+                    ->columnSpanFull(),
             ]);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Milestones\Schemas;
 
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Schema;
 
 class MilestoneInfolist
@@ -19,6 +20,10 @@ class MilestoneInfolist
                 TextEntry::make('name'),
                 IconEntry::make('is_finished')
                     ->boolean(),
+                ViewEntry::make('comments')
+                    ->label(null)
+                    ->view('filament.infolists.comment-thread', ['subjectType' => 'milestone'])
+                    ->columnSpanFull(),
             ]);
     }
 }

@@ -12,16 +12,16 @@ use App\Filament\Resources\Milestones\Schemas\MilestoneInfolist;
 use App\Filament\Resources\Milestones\Tables\MilestonesTable;
 use App\Models\Milestone;
 use BackedEnum;
+use Filafly\Icons\Lucide\Enums\Lucide;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
 class MilestoneResource extends Resource
 {
     protected static ?string $model = Milestone::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Lucide::Milestone;
 
     public static function form(Schema $schema): Schema
     {

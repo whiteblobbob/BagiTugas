@@ -2,8 +2,7 @@
 
 use App\Filament\Resources\Milestones\Pages\ViewMilestone;
 use App\Filament\Resources\Milestones\RelationManagers\MilestoneTasksRelationManager;
-use App\Filament\Resources\MilestoneTasks\Pages\ViewMilestoneTask;
-use App\Filament\Resources\MilestoneTasks\RelationManagers\MilestoneTaskCommentsRelationManager;
+use App\Livewire\CommentThread;
 use App\Models\Milestone;
 use App\Models\MilestoneTask;
 use App\Models\MilestoneUser;
@@ -124,21 +123,18 @@ test('the task owner requests review and the project lead accepts the work', fun
 
     $this->actingAs($member);
 
-    Livewire::test(ViewMilestoneTask::class, ['record' => $task->getRouteKey()])
-        ->assertActionVisible('requestReview')
-        ->assertActionHidden('accept')
-        ->callAction('requestReview')
-        ->assertHasNoActionErrors();
+    Livewire::test(CommentThread::class, ['subjectType' => 'task', 'subjectId' => $task->id])
+        ->assertSee('Request review')
+        ->call('requestReview');
 
     expect($task->fresh()->status)->toBe('IN_REVIEW');
 
     $this->actingAs($lead);
 
-    Livewire::test(ViewMilestoneTask::class, ['record' => $task->getRouteKey()])
-        ->assertActionVisible('accept')
-        ->assertActionVisible('reject')
-        ->callAction('accept')
-        ->assertHasNoActionErrors();
+    Livewire::test(CommentThread::class, ['subjectType' => 'task', 'subjectId' => $task->id])
+        ->assertSee('Accept')
+        ->assertSee('Reject')
+        ->call('accept');
 
     expect($task->fresh()->status)->toBe('FINISHED');
 });
@@ -157,9 +153,8 @@ test('the project lead can reject work and send it back to progress', function (
 
     $this->actingAs($lead);
 
-    Livewire::test(ViewMilestoneTask::class, ['record' => $task->getRouteKey()])
-        ->callAction('reject')
-        ->assertHasNoActionErrors();
+    Livewire::test(CommentThread::class, ['subjectType' => 'task', 'subjectId' => $task->id])
+        ->call('reject');
 
     expect($task->fresh()->status)->toBe('IN_PROGRESS');
 });
@@ -186,16 +181,33 @@ test('a member can comment on their own task', function () {
     $assignment = assignMilestoneRole($project, $milestone, $member, Role::factory()->create());
     $task = MilestoneTask::factory()->create(['milestone_user_id' => $assignment->id]);
 
-    Livewire::test(MilestoneTaskCommentsRelationManager::class, [
-        'ownerRecord' => $task,
-        'pageClass' => ViewMilestoneTask::class,
-    ])
-        ->callTableAction('create', data: ['text' => 'Ready for review'])
-        ->assertHasNoTableActionErrors();
+    Livewire::test(CommentThread::class, ['subjectType' => 'task', 'subjectId' => $task->id])
+        ->set('text', 'Ready for review')
+        ->call('addComment')
+        ->assertHasNoErrors();
 
     assertDatabaseHas('milestone_task_comments', [
         'milestone_task_id' => $task->id,
         'user_id' => $member->id,
         'text' => 'Ready for review',
+    ]);
+});
+
+test('a manager can comment on a milestone', function () {
+    $manager = User::factory()->manager()->create();
+    $this->actingAs($manager);
+
+    $project = Project::factory()->create();
+    $milestone = Milestone::factory()->create(['project_id' => $project->id]);
+
+    Livewire::test(CommentThread::class, ['subjectType' => 'milestone', 'subjectId' => $milestone->id])
+        ->set('text', 'Milestone notes')
+        ->call('addComment')
+        ->assertHasNoErrors();
+
+    assertDatabaseHas('milestone_comments', [
+        'milestone_id' => $milestone->id,
+        'user_id' => $manager->id,
+        'text' => 'Milestone notes',
     ]);
 });

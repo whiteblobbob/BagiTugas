@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "06863b74d84234f9d5aa25c20e66c06b",
+    "content-hash": "5bad7328471e08ae777979bde358c5f4",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -993,6 +993,126 @@
                 }
             ],
             "time": "2025-03-06T22:45:56+00:00"
+        },
+        {
+            "name": "filafly/filament-icons",
+            "version": "v2.2.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/filafly/filament-icons.git",
+                "reference": "5e34b2e95de73029834bee1c52c2e2eb238e3b6f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/filafly/filament-icons/zipball/5e34b2e95de73029834bee1c52c2e2eb238e3b6f",
+                "reference": "5e34b2e95de73029834bee1c52c2e2eb238e3b6f",
+                "shasum": ""
+            },
+            "require": {
+                "filament/filament": "^4.0 || ^5.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.20",
+                "phpunit/phpunit": "^11.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Filafly\\Icons\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nolan Nordlund",
+                    "email": "nolan@filafly.com",
+                    "homepage": "https://www.filafly.com/",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Core package for managing Filament icon drivers via a common interface.",
+            "homepage": "https://filafly.com/plugins/filament-icons",
+            "keywords": [
+                "Phosphor",
+                "carbon",
+                "filament",
+                "font awesome",
+                "iconoir",
+                "icons",
+                "laravel",
+                "replace",
+                "swap"
+            ],
+            "support": {
+                "issues": "https://github.com/filafly/filament-icons/issues",
+                "source": "https://github.com/filafly/filament-icons/tree/v2.2.3"
+            },
+            "time": "2026-11-09T19:01:56+00:00",
+            "published-time": "2026-11-09T19:07:12+00:00"
+        },
+        {
+            "name": "filafly/filament-lucide-icons",
+            "version": "v1.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/filafly/filament-lucide-icons.git",
+                "reference": "45a4ccbfa29d126d5cee6f326cf067bae6e3c680"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/filafly/filament-lucide-icons/zipball/45a4ccbfa29d126d5cee6f326cf067bae6e3c680",
+                "reference": "45a4ccbfa29d126d5cee6f326cf067bae6e3c680",
+                "shasum": ""
+            },
+            "require": {
+                "filafly/filament-icons": "^2.2.2",
+                "filament/filament": "^4.0 || ^5.0",
+                "mallardduck/blade-lucide-icons": "^2.0.39",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.22",
+                "orchestra/testbench": "^10.0 || ^11.0",
+                "phpunit/phpunit": "^11.5 || ^12.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Filafly\\Icons\\Lucide\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nolan Nordlund",
+                    "email": "nolan@filafly.com",
+                    "homepage": "https://www.filafly.com/",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Lucide icon pack for Filament Icons: replaces every Filament UI icon with Lucide",
+            "homepage": "https://filafly.com/plugins/lucide-icons?utm_source=packagist&utm_medium=homepage&utm_campaign=lucide-icons",
+            "keywords": [
+                "filament",
+                "icons",
+                "laravel",
+                "lucide",
+                "replace",
+                "swap"
+            ],
+            "support": {
+                "issues": "https://github.com/filafly/filament-lucide-icons/issues",
+                "source": "https://github.com/filafly/filament-lucide-icons/tree/v1.0.3"
+            },
+            "time": "2026-11-09T19:05:54+00:00",
+            "published-time": "2026-11-09T19:07:20+00:00"
         },
         {
             "name": "filament/actions",
@@ -3455,6 +3575,67 @@
                 }
             ],
             "time": "2026-09-21T18:51:23+00:00"
+        },
+        {
+            "name": "mallardduck/blade-lucide-icons",
+            "version": "2.0.57",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mallardduck/blade-lucide-icons.git",
+                "reference": "27ea583d60fd9825fea77b96f27947b8801b7d23"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mallardduck/blade-lucide-icons/zipball/27ea583d60fd9825fea77b96f27947b8801b7d23",
+                "reference": "27ea583d60fd9825fea77b96f27947b8801b7d23",
+                "shasum": ""
+            },
+            "require": {
+                "blade-ui-kit/blade-icons": "^1.8",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "ext-dom": "*",
+                "ext-fileinfo": "*",
+                "orchestra/testbench": "^6.0|^7.0|^8.0|^9.0|^10.0",
+                "phpunit/phpunit": "^9.0|^10.0|^11.0",
+                "spatie/phpunit-snapshot-assertions": "^4.2.14|^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "MallardDuck\\LucideIcons\\BladeLucideIconsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MallardDuck\\LucideIcons\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dan Pock"
+                }
+            ],
+            "description": "A package to easily make use of Lucide icons in your Laravel Blade views.",
+            "homepage": "https://github.com/mallardduck/blade-lucide-icons",
+            "keywords": [
+                "LucideIcons",
+                "blade",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/mallardduck/blade-lucide-icons/issues",
+                "source": "https://github.com/mallardduck/blade-lucide-icons/tree/2.0.57"
+            },
+            "time": "2026-12-02T19:54:48+00:00",
+            "published-time": "2026-12-02T19:54:55+00:00"
         },
         {
             "name": "monolog/monolog",
