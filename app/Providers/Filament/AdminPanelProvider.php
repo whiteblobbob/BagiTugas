@@ -7,6 +7,7 @@ use App\Filament\Widgets\IncomeMonthlyChart;
 use App\Filament\Widgets\IncomeOverview;
 use App\Filament\Widgets\ProjectMonthlyChart;
 use App\Filament\Widgets\UpcomingProjects;
+use Filafly\Icons\Lucide\LucideIcons;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->default()
+            ->plugin(LucideIcons::make())
             ->font('Plus Jakarta Sans')
             ->id('admin')
             ->path('/')
