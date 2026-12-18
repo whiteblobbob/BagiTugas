@@ -3,6 +3,8 @@ services:
     image: ${DOCKER_IMAGE:-whiteblobbob/bagitugas:latest}
     restart: unless-stopped
     env_file: .env
+    networks:
+      - public-proxy-net
     ports:
       - "127.0.0.1:8080:80"
     volumes:
@@ -20,6 +22,8 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    networks:
+      - public-proxy-net
     environment:
       POSTGRES_DB: ${DB_DATABASE}
       POSTGRES_USER: ${DB_USERNAME}
@@ -35,3 +39,7 @@ services:
 volumes:
   storage:
   pgdata:
+
+networks:
+  public-proxy-net:
+    external: true

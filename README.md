@@ -247,8 +247,6 @@ Catatan: `project_user` menyertakan kolom timestamp, tetapi relasi tidak memangg
 | `config` | Konfigurasi aplikasi, auth, CORS, Sanctum, sesi, cache/antrean, mail, logging |
 | `database/migrations`, `factories`, `seeders` | Skema, factory seluruh model, dan seeder contoh |
 | `tests/Feature`, `tests/Unit` | Pengujian Pest |
-| `diagrams` | Diagram draw.io (use case beserta spesifikasi, activity, sequence, class) |
-| `screenshots/README.md` | Dokumentasi deskripsi dan penjelasan gambar fitur SKPL |
 
 API mengembalikan model Eloquent langsung, bukan API Resource, dan tidak memakai versi route. Panel Filament memakai Eloquent langsung, bukan service API.
 
