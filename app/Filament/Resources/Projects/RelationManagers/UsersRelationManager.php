@@ -72,13 +72,17 @@ class UsersRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('name')
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
-                TextColumn::make('email'),
+                TextColumn::make('email')
+                    ->color('gray'),
                 TextColumn::make('pivot.role.name')
                     ->label('Project Role')
                     ->badge()
+                    ->color('gray')
                     ->placeholder('-'),
                 TextColumn::make('created_at')
                     ->dateTime()

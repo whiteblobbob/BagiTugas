@@ -11,6 +11,11 @@ class ViewMilestoneTask extends ViewRecord
 {
     protected static string $resource = MilestoneTaskResource::class;
 
+    public function getTitle(): string
+    {
+        return $this->getRecord()->name;
+    }
+
     #[On('milestone-task-status-updated')]
     public function refreshStatus(): void
     {

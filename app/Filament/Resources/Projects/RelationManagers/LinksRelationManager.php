@@ -61,9 +61,12 @@ class LinksRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('link')
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('link')
                     ->label('Link')
+                    ->weight('medium')
+                    ->color('primary')
                     ->searchable()
                     ->limit(80)
                     ->copyable()

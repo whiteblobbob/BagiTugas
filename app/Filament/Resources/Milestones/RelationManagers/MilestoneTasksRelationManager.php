@@ -73,14 +73,18 @@ class MilestoneTasksRelationManager extends RelationManager
                     ->collapsible(),
             ])
             ->defaultGroup('milestoneUser.role.name')
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
                 TextColumn::make('milestoneUser.role.name')
                     ->label('Role')
-                    ->badge(),
+                    ->badge()
+                    ->color('gray'),
                 TextColumn::make('milestoneUser.projectUser.user.name')
-                    ->label('Assigned to'),
+                    ->label('Assigned to')
+                    ->color('gray'),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {

@@ -10,6 +10,11 @@ class ViewMilestone extends ViewRecord
 {
     protected static string $resource = MilestoneResource::class;
 
+    public function getTitle(): string
+    {
+        return $this->getRecord()->name;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

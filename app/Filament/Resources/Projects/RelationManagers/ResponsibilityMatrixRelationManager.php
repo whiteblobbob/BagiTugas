@@ -51,6 +51,7 @@ class ResponsibilityMatrixRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('name')
                     ->label('Milestone')
+                    ->weight('medium')
                     ->searchable(),
                 ...$roles->map(fn (Role $role): SelectColumn => SelectColumn::make("role_{$role->id}")
                     ->label($role->name)
