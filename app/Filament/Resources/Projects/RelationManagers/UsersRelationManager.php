@@ -95,6 +95,8 @@ class UsersRelationManager extends RelationManager
             ->headerActions([
                 CreateAction::make(),
                 AttachAction::make()
+                    ->preloadRecordSelect()
+                    ->recordSelect(fn (Select $select): Select => $select->optionsLimit(5))
                     ->schema(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
                         self::roleSelect(),
@@ -118,7 +120,18 @@ class UsersRelationManager extends RelationManager
     {
         return Select::make('role_id')
             ->label('Project Role')
-            ->options(fn (): array => Role::query()->orderBy('name')->pluck('name', 'id')->all())
+            ->options(fn (): array => Role::query()
+                ->orderBy('name')
+                ->limit(5)
+                ->pluck('name', 'id')
+                ->all())
+            ->getSearchResultsUsing(fn (string $search): array => Role::query()
+                ->where('name', 'like', "%{$search}%")
+                ->orderBy('name')
+                ->limit(50)
+                ->pluck('name', 'id')
+                ->all())
+            ->getOptionLabelUsing(fn (?string $value): ?string => Role::find($value)?->name)
             ->searchable()
             ->required();
     }

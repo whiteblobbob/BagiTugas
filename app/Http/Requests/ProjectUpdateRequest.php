@@ -27,12 +27,12 @@ class ProjectUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'project_lead_id' => ['sometimes', 'nullable', 'string', Rule::exists('users', 'id')],
+            'project_lead_id' => ['sometimes', 'nullable', 'string', Rule::exists('users', 'id')->where('system_role', 'PROJECT_LEAD')],
             'name' => ['string', 'max:255'],
             'description' => ['nullable', 'string'],
             'client_name' => ['string', 'max:255'],
             'budget' => ['integer'],
-            'deadline' => ['date'],
+            'deadline' => ['date', 'after_or_equal:today'],
             'status' => ['in:PLANNING,IN_PROGRESS,FINISHED'],
         ];
     }

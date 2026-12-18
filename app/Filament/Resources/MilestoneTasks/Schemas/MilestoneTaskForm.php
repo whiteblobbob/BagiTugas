@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\MilestoneTasks\Schemas;
 
 use App\Models\MilestoneTask;
+use App\Models\MilestoneUser;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class MilestoneTaskForm
 {
@@ -14,8 +16,22 @@ class MilestoneTaskForm
         return $schema
             ->components([
                 Select::make('milestone_user_id')
-                    ->relationship('milestoneUser', 'id')
+                    ->relationship(
+                        'milestoneUser',
+                        'id',
+                        modifyQueryUsing: fn (Builder $query) => $query->with(['role', 'projectUser.user']),
+                    )
+                    ->getOptionLabelFromRecordUsing(fn (MilestoneUser $record): string => "{$record->role->name} — {$record->projectUser->user->name}")
+                    ->options(fn (): array => MilestoneUser::query()
+                        ->with(['role', 'projectUser.user'])
+                        ->limit(5)
+                        ->get()
+                        ->mapWithKeys(fn (MilestoneUser $record): array => [
+                            $record->getKey() => "{$record->role->name} — {$record->projectUser->user->name}",
+                        ])
+                        ->all())
                     ->searchable()
+                    ->preload()
                     ->required(),
                 TextInput::make('name')
                     ->required(),

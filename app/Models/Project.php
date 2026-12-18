@@ -23,6 +23,10 @@ class Project extends Model
         'deadline',
     ];
 
+    protected $attributes = [
+        'status' => 'PLANNING',
+    ];
+
     protected function casts(): array
     {
         return [

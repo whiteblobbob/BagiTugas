@@ -25,13 +25,13 @@ class ProjectStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'project_lead_id' => ['nullable', 'string', Rule::exists('users', 'id')],
+            'project_lead_id' => ['nullable', 'string', Rule::exists('users', 'id')->where('system_role', 'PROJECT_LEAD')],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'client_name' => ['required', 'string', 'max:255'],
             'budget' => ['required', 'integer'],
-            'deadline' => ['required', 'date'],
-            'status' => ['sometimes', 'in:PLANNING,IN_PROGRESS,FINISHED'],
+            'deadline' => ['required', 'date', 'after_or_equal:today'],
+            'status' => ['sometimes', 'in:PLANNING'],
         ];
     }
 }

@@ -7,6 +7,7 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\User;
+use Filament\Actions\AttachAction;
 use Filament\Actions\EditAction;
 use Livewire\Livewire;
 
@@ -52,4 +53,22 @@ test('worker roles are shown and editable in the projects resource', function ()
         ->assertHasNoTableActionErrors();
 
     expect($project->workers()->find($worker->id)->pivot->role_id)->toBe($newRole->id);
+});
+
+test('a user can be attached to a project with a project role', function () {
+    $role = Role::factory()->create(['name' => 'QA Engineer']);
+    $project = Project::factory()->create();
+    $worker = User::factory()->create();
+
+    Livewire::test(UsersRelationManager::class, [
+        'ownerRecord' => $project,
+        'pageClass' => EditProject::class,
+    ])
+        ->callTableAction(AttachAction::class, data: [
+            'recordId' => $worker->getKey(),
+            'role_id' => $role->getKey(),
+        ])
+        ->assertHasNoTableActionErrors();
+
+    expect($project->workers()->find($worker->id)->pivot->role_id)->toBe($role->id);
 });

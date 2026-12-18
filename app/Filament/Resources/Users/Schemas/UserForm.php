@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Models\Project;
+use App\Models\Role;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -31,13 +33,25 @@ class UserForm
                     ->dehydrated(fn (?string $state): bool => filled($state)),
                 Select::make('projects')
                     ->multiple()
-                    ->relationship(titleAttribute: 'name'),
+                    ->relationship(titleAttribute: 'name')
+                    ->options(fn (): array => Project::query()
+                        ->orderBy('name')
+                        ->limit(5)
+                        ->pluck('name', 'id')
+                        ->all())
+                    ->searchable()
+                    ->preload(),
                 Select::make('roles')
                     ->label('Roles')
                     ->multiple()
                     ->relationship('roles', 'name')
-                    ->preload()
-                    ->searchable(),
+                    ->options(fn (): array => Role::query()
+                        ->orderBy('name')
+                        ->limit(5)
+                        ->pluck('name', 'id')
+                        ->all())
+                    ->searchable()
+                    ->preload(),
             ]);
     }
 }
