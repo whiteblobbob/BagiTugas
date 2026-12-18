@@ -24,6 +24,14 @@ test('manager can add a link to a project', function () {
     ]);
 });
 
+test('project link must be a valid http url', function () {
+    $project = Project::factory()->create();
+
+    test()->postJson("/api/projects/{$project->id}/links", [
+        'link' => 'javascript:alert(1)',
+    ])->assertStatus(422)->assertJsonValidationErrors('link');
+});
+
 test('manager can list project links', function () {
     $project = Project::factory()->create();
     LinkProject::factory()->create(['project_id' => $project->id]);

@@ -6,6 +6,7 @@ use App\Filament\Resources\Projects\Pages\CreateProject;
 use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\Pages\ListProjects;
 use App\Filament\Resources\Projects\Pages\ViewProject;
+use App\Filament\Resources\Projects\RelationManagers\LinksRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\ResponsibilityMatrixRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\UsersRelationManager;
 use App\Filament\Resources\Projects\Schemas\ProjectForm;
@@ -44,6 +45,7 @@ class ProjectResource extends Resource
         return [
             UsersRelationManager::class,
             ResponsibilityMatrixRelationManager::class,
+            LinksRelationManager::class,
         ];
     }
 

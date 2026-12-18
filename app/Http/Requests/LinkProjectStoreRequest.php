@@ -26,7 +26,7 @@ class LinkProjectStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'link' => ['required', 'string', 'max:2048'],
+            'link' => ['required', 'string', 'url:http,https', 'max:2048'],
         ];
     }
 }
