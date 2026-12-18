@@ -107,10 +107,13 @@ test('tasks to do table shows the current users unfinished tasks grouped by proj
         ->assertSee('Beta Project');
 });
 
-test('dashboard uses a three column grid', function () {
+test('dashboard uses a responsive four column grid', function () {
     $this->actingAs(User::factory()->manager()->create());
 
     $component = Livewire::test(Dashboard::class);
 
-    expect($component->instance()->getColumns())->toBe(3);
+    expect($component->instance()->getColumns())->toBe([
+        'sm' => 2,
+        'lg' => 4,
+    ]);
 });

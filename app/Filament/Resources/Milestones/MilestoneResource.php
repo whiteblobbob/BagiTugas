@@ -21,6 +21,10 @@ class MilestoneResource extends Resource
 {
     protected static ?string $model = Milestone::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Delivery';
+
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Lucide::Milestone;
 
     public static function form(Schema $schema): Schema

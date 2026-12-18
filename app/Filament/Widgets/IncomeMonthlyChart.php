@@ -9,6 +9,8 @@ use Flowframe\Trend\TrendValue;
 
 class IncomeMonthlyChart extends ChartWidget
 {
+    protected int|string|array $columnSpan = 2;
+
     protected ?string $heading = 'Income Monthly Chart';
 
     protected function getData(): array
@@ -29,7 +31,7 @@ class IncomeMonthlyChart extends ChartWidget
                     'data' => $data,
                 ],
             ],
-            'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'May','Jun','Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         ];
     }
 

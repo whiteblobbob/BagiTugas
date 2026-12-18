@@ -6,8 +6,15 @@ use Filament\Pages\Dashboard as BaseDashboard;
 
 class Dashboard extends BaseDashboard
 {
-    public function getColumns(): int
+    protected static string|\UnitEnum|null $navigationGroup = 'Overview';
+
+    protected static ?int $navigationSort = 1;
+
+    public function getColumns(): int|array
     {
-        return 3;
+        return [
+            'sm' => 2,
+            'lg' => 4,
+        ];
     }
 }

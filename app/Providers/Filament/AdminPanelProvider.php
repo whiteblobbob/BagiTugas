@@ -17,6 +17,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Assets\Css;
 use Filament\Support\Colors\Color;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,6 +34,9 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->plugin(LucideIcons::make())
             ->font('Plus Jakarta Sans')
+            ->assets([
+                Css::make('bagitugas')->relativePublicPath('css/bagitugas.css'),
+            ])
             ->id('admin')
             ->path('/')
             ->brandName('BagiTugas')

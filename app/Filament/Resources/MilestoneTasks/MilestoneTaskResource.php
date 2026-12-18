@@ -20,6 +20,10 @@ class MilestoneTaskResource extends Resource
 {
     protected static ?string $model = MilestoneTask::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Delivery';
+
+    protected static ?int $navigationSort = 4;
+
     protected static string|BackedEnum|null $navigationIcon = Lucide::ListChecks;
 
     public static function form(Schema $schema): Schema

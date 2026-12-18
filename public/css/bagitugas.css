@@ -1,0 +1,137 @@
+:root {
+    --bt-bg: #f8fafc;
+    --bt-surface: #ffffff;
+    --bt-surface-muted: #f1f5f9;
+    --bt-text: #0f172a;
+    --bt-text-secondary: #475569;
+    --bt-text-muted: #64748b;
+    --bt-border: #e2e8f0;
+    --bt-border-strong: #cbd5e1;
+    --bt-primary: #3b82f6;
+    --bt-primary-hover: #2563eb;
+    --bt-primary-soft: #eff6ff;
+    --bt-primary-text: #1d4ed8;
+    --bt-success: #16a34a;
+    --bt-warning: #d97706;
+    --bt-danger: #dc2626;
+}
+
+.fi-body {
+    background-color: var(--bt-bg);
+    color: var(--bt-text);
+}
+
+/* Shell */
+.fi-main {
+    padding-inline: 2rem;
+}
+
+.fi-topbar {
+    background: var(--bt-surface);
+    border-bottom: 1px solid var(--bt-border);
+    box-shadow: none;
+}
+
+.fi-sidebar {
+    background: var(--bt-surface);
+    border-inline-end: 1px solid var(--bt-border);
+}
+
+.fi-logo {
+    color: var(--bt-text);
+    font-weight: 700;
+}
+
+.fi-sidebar-group-label {
+    color: var(--bt-text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.fi-sidebar-item-btn {
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--bt-primary-soft);
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--bt-primary-text);
+}
+
+/* Page heading */
+.fi-header-heading {
+    color: var(--bt-text);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 2rem;
+}
+
+/* Cards, tables and forms */
+.fi-ta-ctn,
+.fi-section:not(.fi-section-not-contained) {
+    background: var(--bt-surface);
+    border: 1px solid var(--bt-border);
+    border-radius: 0.75rem;
+    box-shadow: none;
+}
+
+.fi-ta-header-cell {
+    background: var(--bt-surface-muted);
+}
+
+.fi-ta-row {
+    min-height: 3.25rem;
+}
+
+.fi-ta-ctn .fi-ta-search-field .fi-input-wrp,
+.fi-input-wrp {
+    border-radius: 0.5rem;
+}
+
+.fi-btn {
+    border-radius: 0.5rem;
+    font-weight: 600;
+    min-height: 2.5rem;
+}
+
+.fi-btn.fi-color-primary {
+    background: var(--bt-primary);
+    color: #fff;
+}
+
+.fi-btn.fi-color-primary:hover {
+    background: var(--bt-primary-hover);
+}
+
+.fi-modal-ctn .fi-modal {
+    border-radius: 0.75rem;
+}
+
+@media (max-width: 1023px) {
+    .fi-main {
+        padding-inline: 1.5rem;
+    }
+}
+
+@media (max-width: 639px) {
+    .fi-main {
+        padding-inline: 1rem;
+    }
+
+    .fi-header-heading {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+    }
+
+    .fi-ta-ctn {
+        border-radius: 0.75rem;
+    }
+
+    .fi-btn {
+        min-height: 2.5rem;
+    }
+}

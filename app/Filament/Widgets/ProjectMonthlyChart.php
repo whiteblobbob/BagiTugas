@@ -9,6 +9,8 @@ use Flowframe\Trend\TrendValue;
 
 class ProjectMonthlyChart extends ChartWidget
 {
+    protected int|string|array $columnSpan = 2;
+
     protected ?string $heading = 'Project Monthly Chart';
 
     protected function getData(): array
@@ -29,7 +31,7 @@ class ProjectMonthlyChart extends ChartWidget
                     'data' => $data,
                 ],
             ],
-            'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'May','Jun','Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         ];
     }
 
