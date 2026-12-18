@@ -14,17 +14,24 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
                 TextColumn::make('system_role')
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('roles.name')
                     ->label('Roles')
                     ->badge()
+                    ->color('gray')
                     ->placeholder('-'),
                 TextColumn::make('projects.name')
-                    ->label('Projects'),
+                    ->label('Projects')
+                    ->color('gray'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

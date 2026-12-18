@@ -14,11 +14,10 @@ class RolesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
-                // TextColumn::make('id')
-                //     ->label('ID')
-                //     ->searchable(),
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
             ])
             ->filters([

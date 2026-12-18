@@ -27,17 +27,22 @@ class TasksToDo extends TableWidget
                     ->collapsible(),
             ])
             ->defaultGroup('milestoneUser.milestone.project.name')
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
                 TextColumn::make('milestoneUser.milestone.project.name')
                     ->label('Project')
-                    ->badge(),
+                    ->badge()
+                    ->color('info'),
                 TextColumn::make('milestoneUser.milestone.name')
-                    ->label('Milestone'),
+                    ->label('Milestone')
+                    ->color('gray'),
                 TextColumn::make('milestoneUser.role.name')
                     ->label('Role')
-                    ->badge(),
+                    ->badge()
+                    ->color('gray'),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {

@@ -17,13 +17,21 @@ class UpcomingProjects extends TableWidget
     {
         return $table
             ->query(fn (): Builder => Project::query())
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
                 TextColumn::make('client_name')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'IN_PROGRESS' => 'warning',
+                        'FINISHED' => 'success',
+                        default => 'gray',
+                    })
                     ->searchable(),
                 TextColumn::make('deadline')
                     ->dateTime()

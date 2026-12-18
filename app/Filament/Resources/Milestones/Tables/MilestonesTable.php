@@ -15,15 +15,23 @@ class MilestonesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('id')
                     ->label('ID')
-                    ->searchable(),
+                    ->searchable()
+                    ->limit(14)
+                    ->tooltip(fn ($record): string => $record->id)
+                    ->color('gray')
+                    ->size('sm'),
                 TextColumn::make('project.name')
+                    ->color('gray')
                     ->searchable(),
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
                 IconColumn::make('is_finished')
+                    ->label('Finished')
                     ->boolean(),
             ])
             ->filters([
