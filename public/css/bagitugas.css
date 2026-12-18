@@ -8,12 +8,29 @@
     --bt-border: #e2e8f0;
     --bt-border-strong: #cbd5e1;
     --bt-primary: #3b82f6;
-    --bt-primary-hover: #2563eb;
+    --bt-primary-strong: #2563eb;
+    --bt-primary-strong-hover: #1d4ed8;
     --bt-primary-soft: #eff6ff;
     --bt-primary-text: #1d4ed8;
     --bt-success: #16a34a;
     --bt-warning: #d97706;
     --bt-danger: #dc2626;
+}
+
+.dark {
+    --bt-bg: #0b1120;
+    --bt-surface: #111827;
+    --bt-surface-muted: #1e293b;
+    --bt-text: #f8fafc;
+    --bt-text-secondary: #cbd5e1;
+    --bt-text-muted: #94a3b8;
+    --bt-border: #1e293b;
+    --bt-border-strong: #334155;
+    --bt-primary-soft: #172554;
+    --bt-primary-text: #bfdbfe;
+    --bt-success: #4ade80;
+    --bt-warning: #fbbf24;
+    --bt-danger: #f87171;
 }
 
 .fi-body {
@@ -70,6 +87,20 @@
     line-height: 2rem;
 }
 
+.fi-simple-main {
+    max-width: 26.25rem;
+    background: var(--bt-surface);
+    border: 1px solid var(--bt-border);
+    border-radius: 0.75rem;
+    box-shadow: none;
+}
+
+.fi-section-header-heading {
+    color: var(--bt-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
 /* Cards, tables and forms */
 .fi-ta-ctn,
 .fi-section:not(.fi-section-not-contained) {
@@ -99,12 +130,12 @@
 }
 
 .fi-btn.fi-color-primary {
-    background: var(--bt-primary);
+    background: var(--bt-primary-strong);
     color: #fff;
 }
 
 .fi-btn.fi-color-primary:hover {
-    background: var(--bt-primary-hover);
+    background: var(--bt-primary-strong-hover);
 }
 
 .fi-modal-ctn .fi-modal {

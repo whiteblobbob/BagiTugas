@@ -72,6 +72,7 @@
                             wire:model="text"
                             rows="3"
                             placeholder="Leave a comment…"
+                            aria-label="Leave a comment"
                         ></textarea>
 
                         <div class="bt-compose-footer">
