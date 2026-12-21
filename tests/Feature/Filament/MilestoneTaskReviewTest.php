@@ -172,6 +172,34 @@ test('only managers and the project lead can review a task', function () {
         ->and(Gate::forUser($member)->allows('review', $task))->toBeFalse();
 });
 
+test('a manager cannot request review and can only accept or reject', function () {
+    $manager = User::factory()->manager()->create();
+    $member = User::factory()->create();
+
+    $project = Project::factory()->create();
+    $milestone = Milestone::factory()->create(['project_id' => $project->id]);
+    $assignment = assignMilestoneRole($project, $milestone, $member, Role::factory()->create());
+    $task = MilestoneTask::factory()->create(['milestone_user_id' => $assignment->id]);
+
+    $this->actingAs($manager);
+
+    Livewire::test(CommentThread::class, ['subjectType' => 'task', 'subjectId' => $task->id])
+        ->assertDontSee('Request review')
+        ->call('requestReview')
+        ->assertForbidden();
+
+    expect($task->fresh()->status)->toBe('TODO');
+
+    $task->update(['status' => 'IN_REVIEW']);
+
+    Livewire::test(CommentThread::class, ['subjectType' => 'task', 'subjectId' => $task->id])
+        ->assertSee('Accept')
+        ->assertSee('Reject')
+        ->call('reject');
+
+    expect($task->fresh()->status)->toBe('IN_PROGRESS');
+});
+
 test('a member can comment on their own task', function () {
     $member = User::factory()->create();
     $this->actingAs($member);

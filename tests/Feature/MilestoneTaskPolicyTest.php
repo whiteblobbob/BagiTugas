@@ -79,5 +79,26 @@ test('user can update their own task but not others', function () {
 
     expect(Gate::forUser($owner)->allows('update', $ownTask))->toBeTrue()
         ->and(Gate::forUser($owner)->allows('update', $otherTask))->toBeFalse()
-        ->and(Gate::forUser($owner)->allows('delete', $ownTask))->toBeFalse();
+        ->and(Gate::forUser($owner)->allows('delete', $ownTask))->toBeFalse()
+        ->and(Gate::forUser($owner)->allows('requestReview', $ownTask))->toBeTrue()
+        ->and(Gate::forUser($owner)->allows('requestReview', $otherTask))->toBeFalse();
+});
+
+test('managers cannot request review even for their own task', function () {
+    $manager = User::factory()->manager()->create();
+    $role = Role::factory()->create();
+    $project = Project::factory()->create();
+    $milestone = Milestone::factory()->create(['project_id' => $project->id]);
+
+    $project->workers()->attach($manager, ['role_id' => $role->id]);
+    $projectUser = ProjectUser::where('project_id', $project->id)->where('user_id', $manager->id)->first();
+    $milestoneUser = MilestoneUser::create([
+        'milestone_id' => $milestone->id,
+        'project_user_id' => $projectUser->id,
+        'role_id' => $role->id,
+    ]);
+    $task = MilestoneTask::factory()->create(['milestone_user_id' => $milestoneUser->id]);
+
+    expect(Gate::forUser($manager)->allows('requestReview', $task))->toBeFalse()
+        ->and(Gate::forUser($manager)->allows('review', $task))->toBeTrue();
 });

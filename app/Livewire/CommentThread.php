@@ -66,7 +66,7 @@ class CommentThread extends Component
         $task = $this->subject();
 
         return in_array($task->status, ['TODO', 'IN_PROGRESS'], true)
-            && Gate::allows('update', $task);
+            && Gate::allows('requestReview', $task);
     }
 
     public function canReview(): bool
@@ -98,7 +98,7 @@ class CommentThread extends Component
     {
         $task = $this->task();
 
-        Gate::authorize('update', $task);
+        Gate::authorize('requestReview', $task);
 
         $task->update(['status' => 'IN_REVIEW']);
 

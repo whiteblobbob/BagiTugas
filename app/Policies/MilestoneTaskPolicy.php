@@ -41,6 +41,14 @@ class MilestoneTaskPolicy
     }
 
     /**
+     * Determine whether the user can request a review of their task.
+     */
+    public function requestReview(User $user, MilestoneTask $task): bool
+    {
+        return $user->isUser() && $this->isOwner($user, $task);
+    }
+
+    /**
      * Determine whether the user can accept or reject a task that is in review.
      */
     public function review(User $user, MilestoneTask $task): bool
